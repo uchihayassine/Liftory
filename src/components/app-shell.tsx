@@ -76,23 +76,19 @@ function Loaded({ children }: { children: ReactNode }) {
 const isCurrent = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
 const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
-  <nav aria-label="Main" className="bottom-nav brand-gradient pointer-events-auto grid grid-cols-5 items-center rounded-3xl px-1 text-ink shadow-xl lg:hidden">
+  <nav aria-label="Main" className="bottom-nav pointer-events-auto flex justify-between rounded-full border border-line bg-card p-1.5 shadow-xl lg:hidden">
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
-      if (href === '/workout') {
-        return (
-          <Link key={href} href={href} aria-current={current ? 'page' : undefined} aria-label={training ? 'Workout, in progress' : label} className="-mt-6 grid justify-items-center gap-0.5 pb-1.5 text-xs font-bold focus-visible:outline-ink">
-            <span className="grid size-15 place-items-center rounded-full border-4 border-bg bg-ink text-mint">
-              {training ? <Play className="fill-current" aria-hidden /> : <Icon aria-hidden />}
-            </span>
-            {training ? 'Resume' : label}
-          </Link>
-        );
-      }
+      const resume = href === '/workout' && training;
       return (
-        <Link key={href} href={href} aria-current={current ? 'page' : undefined} className="grid min-h-16 content-center justify-items-center gap-0.5 text-xs font-semibold focus-visible:outline-ink">
-          <span className={cx('grid h-7 w-12 place-items-center rounded-full', current && 'bg-ink text-white')}><Icon className="size-5" aria-hidden /></span>
-          {label}
+        <Link
+          key={href}
+          href={href}
+          aria-current={current ? 'page' : undefined}
+          aria-label={resume ? 'Workout, in progress' : label}
+          className={cx('grid size-13 place-items-center rounded-full', current ? 'bg-brand text-ink' : resume ? 'border-2 border-accent text-accent' : 'text-muted')}
+        >
+          {resume ? <Play className="ml-0.5 fill-current" aria-hidden /> : <Icon aria-hidden />}
         </Link>
       );
     })}
@@ -105,7 +101,7 @@ const Sidebar = ({ path, training }: { path: string; training: boolean }) => (
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
       return (
-        <Link key={href} href={href} aria-current={current ? 'page' : undefined} className={cx('flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold', current ? 'brand-gradient text-ink' : 'hover:bg-raised')}>
+        <Link key={href} href={href} aria-current={current ? 'page' : undefined} className={cx('flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold', current ? 'bg-brand text-ink' : 'hover:bg-raised')}>
           <Icon aria-hidden />
           {href === '/workout' && training ? 'Resume workout' : label}
         </Link>

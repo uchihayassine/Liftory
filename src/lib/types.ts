@@ -137,6 +137,8 @@ export interface Settings {
   photoOverlay: number;
   /** False shows a still photo. */
   photoMotion: boolean;
+  /** Shows photos in black and white. */
+  photoMono: boolean;
   lastExportAt: number | null;
 }
 
@@ -150,7 +152,8 @@ export const DEFAULT_SETTINGS: Settings = {
   autoRest: true,
   sound: true,
   vibration: true,
-  photoOverlay: 35,
+  photoOverlay: 10,
   photoMotion: true,
+  photoMono: true,
   lastExportAt: null,
 };

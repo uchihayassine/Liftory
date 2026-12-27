@@ -76,7 +76,7 @@ export function ExerciseList({ selected, onToggle, onCreate }: {
                 {onToggle ? (
                   <button type="button" aria-pressed={picked} onClick={() => onToggle(e)} className={rowClass}>
                     {row(e, (
-                      <span className={cx('grid size-7 place-items-center rounded-full border-2', picked ? 'border-transparent bg-mint text-ink' : 'border-field')}>
+                      <span className={cx('grid size-7 place-items-center rounded-full border-2', picked ? 'border-transparent bg-brand text-ink' : 'border-field')}>
                         {picked && <Check className="size-4" strokeWidth={3} aria-hidden />}
                       </span>
                     ))}
@@ -200,7 +200,7 @@ export function ExerciseForm({ initial, initialName = '', onSaved, onCancel }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => patch({ secondary: on ? form.secondary.filter((x) => x !== m) : [...form.secondary, m] })}
-                className={cx('min-h-11 rounded-full px-3.5', on ? 'bg-mint font-semibold text-ink' : 'bg-raised')}
+                className={cx('min-h-11 rounded-full px-3.5', on ? 'bg-brand font-semibold text-ink' : 'bg-raised')}
               >
                 {m}
               </button>

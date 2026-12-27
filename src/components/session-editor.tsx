@@ -143,7 +143,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
     <Card aria-label={e.name}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg leading-tight font-bold">{e.name}</h2>
+          <h2 className="headline text-[1.6rem]">{e.name}</h2>
           <p className="mt-0.5 text-sm text-muted">
             {e.target ? `${e.target.repMin}–${e.target.repMax} reps · ` : ''}Rest {rest} s
             {e.perHand && ' · Weight per hand'}
@@ -199,10 +199,10 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   type="button"
                   aria-label={`Set ${i + 1} options, ${SET_TYPE_LABEL[s.type]}`}
                   onClick={() => setOpenSet(s.id)}
-                  className="min-h-12 w-full rounded-xl bg-raised font-bold"
+                  className="headline min-h-12 w-full rounded-xl bg-raised text-lg"
                 >
                   {marks[i]}
-                  {s.rpe !== null && <span className="block text-[0.7rem] leading-none font-semibold text-muted">@{s.rpe}</span>}
+                  {s.rpe !== null && <span className="block font-sans text-[0.7rem] leading-none font-semibold text-muted">@{s.rpe}</span>}
                 </button>
               </td>
               <td className="text-sm leading-tight text-muted tabular-nums" data-testid="previous">
@@ -221,7 +221,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   allowEmpty={!s.done || e.kind === 'bodyweight'}
                   placeholder={suggested[i]!.loadKg === null ? '–' : loadInputText(suggested[i]!.loadKg, unit)}
                   onSave={(loadKg) => changeSet(s.id, (x) => { x.loadKg = loadKg; })}
-                  className="px-0! text-center font-semibold tabular-nums"
+                  className="headline border-transparent px-0! text-center text-xl tabular-nums"
                 />
               </td>
               <td>
@@ -234,7 +234,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   allowEmpty={!s.done}
                   placeholder={suggested[i]!.reps?.toString() ?? '–'}
                   onSave={(reps) => changeSet(s.id, (x) => { x.reps = reps; })}
-                  className="px-0! text-center font-semibold tabular-nums"
+                  className="headline border-transparent px-0! text-center text-xl tabular-nums"
                 />
               </td>
               <td>
@@ -244,7 +244,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   aria-checked={s.done}
                   aria-label={`Set ${i + 1} done`}
                   onClick={() => toggle(s.id)}
-                  className={cx('grid h-12 w-full place-items-center rounded-xl border-2', s.done ? 'border-transparent bg-mint text-ink' : 'border-field text-muted')}
+                  className={cx('grid h-12 w-full place-items-center rounded-xl border-2', s.done ? 'border-transparent bg-brand text-ink' : 'border-field text-muted')}
                 >
                   <Check aria-hidden strokeWidth={s.done ? 3.5 : 2} />
                 </button>
@@ -262,7 +262,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
         placeholder="Add a note"
         value={e.notes}
         onSave={(notes) => change((x) => { x.notes = notes; })}
-        className="border-transparent bg-transparent"
+        className="border-transparent! bg-transparent!"
       />
 
       <Sheet open={!!selected} onClose={() => setOpenSet(null)} title={selected ? `Set ${e.sets.indexOf(selected) + 1}` : ''}>

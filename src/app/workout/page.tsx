@@ -34,7 +34,7 @@ function Logger({ session }: { session: Session }) {
       <header className="sticky top-0 z-30 -mx-4 mb-4 flex items-center gap-2 bg-bg px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 lg:mx-0 lg:px-0">
         <Elapsed session={session} />
         <span className="flex-1 text-right text-sm text-muted">{done} of {sets.length} sets</span>
-        <Button look="primary" onClick={() => setFinishing(true)}>Finish</Button>
+        <Button look="primary" className="px-6" onClick={() => setFinishing(true)}>Finish</Button>
       </header>
       <h1 className="sr-only">Workout in progress</h1>
       <LiveText
@@ -42,7 +42,7 @@ function Logger({ session }: { session: Session }) {
         value={session.name}
         maxLength={80}
         onSave={(name) => save(editActive((s) => { s.name = name.trim() || 'Workout'; }))}
-        className="headline mb-3 border-transparent bg-transparent px-1 text-3xl"
+        className="mb-3 border-transparent! bg-transparent! px-1! text-lg font-semibold text-muted"
       />
       <SessionEditor session={session} mutate={editActive} live />
       <Button look="danger" className="mt-6 w-full" onClick={() => setDiscarding(true)}><Trash2 aria-hidden />Discard workout</Button>
@@ -101,7 +101,7 @@ function Elapsed({ session }: { session: Session }) {
       >
         {paused ? <Play className="size-5" aria-hidden /> : <Pause className="size-5" aria-hidden />}
       </IconButton>
-      <span className="ml-1 text-xl font-bold tabular-nums" data-testid="elapsed">{formatClock(activeMs(session, now))}</span>
+      <span className="headline ml-1.5 text-3xl tabular-nums" data-testid="elapsed">{formatClock(activeMs(session, now))}</span>
       {paused && <span className="text-sm text-muted">Paused</span>}
     </div>
   );
@@ -183,7 +183,7 @@ function RoutineCard({ routine: r }: { routine: Routine }) {
     <Card aria-label={r.name}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold break-words">{r.name}</h3>
+          <h3 className="headline text-2xl break-words">{r.name}</h3>
           <p className="text-sm text-muted">
             {r.exercises.length} {r.exercises.length === 1 ? 'exercise' : 'exercises'}
             {r.exercises.length > 0 && ` · about ${estimateMinutes(r)} min`}

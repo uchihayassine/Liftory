@@ -42,7 +42,7 @@ function Editor({ routine: r }: { routine: Routine }) {
               const on = r.days.includes(d);
               return (
                 <button key={d} type="button" aria-pressed={on} onClick={() => change((x) => { x.days = on ? x.days.filter((y) => y !== d) : [...x.days, d]; })}
-                  className={cx('min-h-11 rounded-full text-sm', on ? 'bg-mint font-bold text-ink' : 'bg-raised')}>
+                  className={cx('min-h-11 rounded-full text-sm', on ? 'bg-brand font-bold text-ink' : 'bg-raised')}>
                   {WEEKDAYS[d]}
                 </button>
               );

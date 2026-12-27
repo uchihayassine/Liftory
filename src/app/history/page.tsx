@@ -45,14 +45,14 @@ export default function HistoryPage() {
       {!found.length && <div className="mt-4"><Empty title="No match">Try another word.</Empty></div>}
       {[...months].map(([month, list]) => (
         <section key={month}>
-          <h2 className="headline mt-7 mb-3 text-xl">{month}</h2>
+          <h2 className="headline mt-7 mb-3 text-2xl">{month}</h2>
           <ul className="grid gap-3">
             {list.map((s) => (
               <li key={s.id}>
                 <Link href={`/history/session?id=${s.id}`} data-testid="history-entry" className="flex items-center gap-3 rounded-3xl bg-card p-4">
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm text-muted">{formatDate(s.startedAt)}</span>
-                    <span className="block text-lg font-bold break-words">{s.name}</span>
+                    <span className="headline block text-xl break-words">{s.name}</span>
                     <span className="line-clamp-1 text-muted">{s.exercises.map((e) => e.name).join(', ')}</span>
                     <span className="block text-sm text-muted">
                       {formatDuration(activeMs(s, s.startedAt))} · {sessionSetCount(s)} sets

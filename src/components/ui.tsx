@@ -8,7 +8,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
 const BUTTON = {
-  primary: 'brand-gradient text-ink',
+  primary: 'bg-brand text-ink',
   dark: 'bg-ink text-white border border-white/25',
   plain: 'bg-raised text-text',
   danger: 'border border-danger text-danger',
@@ -51,7 +51,7 @@ export function PageHeader({ title, back, children }: { title: string; back?: st
           <ChevronLeft aria-hidden />
         </Link>
       )}
-      <h1 className="headline min-w-0 flex-1 text-3xl break-words">{title}</h1>
+      <h1 className="headline min-w-0 flex-1 text-4xl break-words">{title}</h1>
       {children}
     </header>
   );
@@ -59,7 +59,7 @@ export function PageHeader({ title, back, children }: { title: string; back?: st
 
 export const SectionTitle = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
   <div className="mt-8 mb-3 flex min-h-8 items-center justify-between gap-3">
-    <h2 className="headline text-xl">{children}</h2>
+    <h2 className="headline text-2xl">{children}</h2>
     {action}
   </div>
 );
@@ -74,12 +74,12 @@ export const Empty = ({ title, children }: { title: string; children: ReactNode 
 export const Stat = ({ label, value }: { label: string; value: ReactNode }) => (
   <div className="rounded-2xl bg-card p-3">
     <dt className="text-sm text-muted">{label}</dt>
-    <dd className="mt-0.5 text-xl font-bold">{value}</dd>
+    <dd className="headline mt-0.5 text-2xl">{value}</dd>
   </div>
 );
 
 export const inputClass =
-  'min-h-12 w-full min-w-0 rounded-xl border border-field bg-bg px-3 text-text placeholder:text-muted';
+  'min-h-12 w-full min-w-0 rounded-xl border border-field bg-well px-3 text-text placeholder:text-muted';
 
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
   <label className="block">
@@ -101,7 +101,7 @@ export function Switch({ label, hint, checked, onChange }: {
       <RadixSwitch.Root
         checked={checked}
         onCheckedChange={onChange}
-        className="h-8 w-14 shrink-0 rounded-full border-2 border-field bg-raised data-[state=checked]:border-transparent data-[state=checked]:bg-mint"
+        className="h-8 w-14 shrink-0 rounded-full border-2 border-field bg-raised data-[state=checked]:border-transparent data-[state=checked]:bg-brand"
       >
         <RadixSwitch.Thumb className="block size-6 translate-x-0.5 rounded-full bg-text transition-transform data-[state=checked]:translate-x-6.5 data-[state=checked]:bg-ink" />
       </RadixSwitch.Root>
@@ -125,7 +125,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
             onClick={() => onChange(o.value)}
             className={cx(
               'min-h-11 min-w-9 flex-auto rounded-full px-2.5 font-semibold whitespace-nowrap',
-              o.value === value ? 'bg-mint text-ink' : 'bg-raised',
+              o.value === value ? 'bg-brand text-ink' : 'bg-raised',
             )}
           >
             {o.label}
@@ -224,7 +224,7 @@ export function LiveInput<T>({ value, format, parse, onSave, allowEmpty, classNa
         setDraft(null);
       }}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      className={cx(inputClass, invalid && 'border-danger', className)}
+      className={cx(inputClass, className, invalid && 'border-danger!')}
     />
   );
 }

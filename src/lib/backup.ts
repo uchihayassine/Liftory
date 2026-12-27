@@ -39,7 +39,7 @@ const session = z.object({
 const settings = z.object({
   name: text, unit: z.enum(['kg', 'lb']), weeklyTarget: z.number().int().min(1).max(7),
   restSec: z.number().int().min(5).max(3600), autoRest: z.boolean(), sound: z.boolean(), vibration: z.boolean(),
-  photoOverlay: z.number().min(0).max(80), photoMotion: z.boolean(),
+  photoOverlay: z.number().min(0).max(80), photoMotion: z.boolean(), photoMono: z.boolean().default(true),
 });
 
 const backup = z.object({

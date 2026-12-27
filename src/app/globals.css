@@ -1,42 +1,41 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
-@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource/anton/latin.css';
+@import '@fontsource/anton/latin-ext.css';
 
 :root {
   color-scheme: light;
-  --bg: #f5f7f8;
+  --bg: #f1f3f2;
   --card: #ffffff;
-  --raised: #e9edef;
-  --text: #181818;
-  --muted: #57606a;
-  --line: #d5dade;
-  --field: #7d868e;
-  --accent: #0b6b56;
+  --raised: #e3e7e5;
+  --well: #f1f3f2;
+  --text: #0e0f0f;
+  --muted: #55605d;
+  --line: #d3d9d6;
+  --field: #7a8582;
+  --accent: #08775a;
   --danger: #b3261e;
-  --ring-from: #0f8a6e;
-  --ring-to: #7a5fd0;
 }
 .dark {
   color-scheme: dark;
-  --bg: #181818;
-  --card: #242424;
-  --raised: #333333;
+  --bg: #141616;
+  --card: #1e2121;
+  --raised: #2d3232;
+  --well: #0e0f0f;
   --text: #ffffff;
-  --muted: #b4b8bc;
-  --line: #3a3a3a;
-  --field: #7f8589;
-  --accent: #9ef5d8;
+  --muted: #a3adaa;
+  --line: #323837;
+  --field: #7c8784;
+  --accent: #19dba6;
   --danger: #ff9d94;
-  --ring-from: #9ef5d8;
-  --ring-to: #d2c4fa;
 }
 
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --color-mint: #9ef5d8;
-  --color-cyan: #a5e8ee;
-  --color-lavender: #d2c4fa;
-  --color-ink: #181818;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --color-brand: #19dba6;
+  --color-ink: #0e0f0f;
+  --color-well: var(--well);
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-raised: var(--raised);
@@ -59,14 +58,13 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
-@utility brand-gradient {
-  background-image: linear-gradient(120deg, #9ef5d8, #a5e8ee 50%, #d2c4fa);
-}
+/* Tall display lettering for titles and numbers. It has one weight, so nothing may fake a bolder one. */
 @utility headline {
-  font-weight: 850;
-  font-style: italic;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+  line-height: 1.12;
 }
 
 @keyframes drift {

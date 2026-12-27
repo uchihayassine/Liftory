@@ -18,13 +18,13 @@ export function Welcome() {
   if (step === 'setup') return <Setup />;
   return (
     <main className="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden bg-ink p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
-      <div className="absolute inset-0 -z-10"><GymBackground settings={settings} /></div>
-      <Wordmark className="text-3xl text-ink" />
+      <div className="absolute inset-0 -z-10"><GymBackground settings={settings} scrim /></div>
+      <Wordmark className="text-3xl text-white" />
       <div className="mx-auto w-full max-w-md">
-        <h1 className="headline text-[clamp(2.5rem,14.5vw,4.25rem)] uppercase">
-          <span className="block text-3xl normal-case">Build your</span>
+        <h1 className="headline text-[clamp(3.5rem,20vw,6.5rem)] leading-[1.02]! uppercase">
+          <span className="block text-4xl normal-case">Build your</span>
           <span className="block">Strongest</span>
-          <span className="block pl-[30%] text-mint">Self</span>
+          <span className="block text-brand">Self</span>
         </h1>
         <p className="mt-4 mb-6 text-lg">Every lift tells a story. Log yours, even without a signal.</p>
         {needsInstall && (
@@ -84,7 +84,7 @@ function Setup() {
         </Card>
         <Card>
           <h2 className="mb-1 font-semibold">Gym photos (optional)</h2>
-          <p className="mb-3 text-muted">They become the moving background on Home.</p>
+          <p className="mb-3 text-muted">They fill the top of Home and Profile.</p>
           <PhotoManager />
         </Card>
         <p className="px-1 text-sm text-muted">

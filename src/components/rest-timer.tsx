@@ -40,11 +40,13 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
   });
 
   return (
-    <div role="group" aria-label="Rest timer" className="pointer-events-auto relative flex max-lg:mb-4 items-center gap-1 overflow-hidden rounded-full border border-white/20 bg-ink py-1.5 pr-1.5 pl-5 text-white shadow-xl">
-      <div className="absolute inset-y-0 left-0 bg-mint/20" style={{ width: `${Math.min(100, (left / (rest.totalSec * 1000)) * 100)}%` }} aria-hidden />
-      <span className="relative flex-1 text-xl font-bold tabular-nums" role="timer" data-testid="rest-left">
-        {over ? 'Rest over' : formatClock(Math.ceil(left / 1000) * 1000)}
-        {paused && <span className="ml-2 text-sm font-semibold">Paused</span>}
+    <div role="group" aria-label="Rest timer" className="pointer-events-auto relative flex items-center gap-0.5 overflow-hidden rounded-3xl border border-white/20 bg-[#1e2121] py-2 pr-2 pl-4 text-white shadow-xl">
+      <div className="absolute bottom-0 left-0 h-1 bg-brand" style={{ width: `${Math.min(100, (left / (rest.totalSec * 1000)) * 100)}%` }} aria-hidden />
+      <span className="relative flex-1 text-brand" role="timer">
+        <span className="block text-xs text-[#a3adaa]">{paused ? 'Paused' : 'Rest'}</span>
+        <span className={cx('headline tabular-nums', over ? 'text-2xl' : 'text-[2.75rem] leading-none')} data-testid="rest-left">
+          {over ? 'Rest over' : formatClock(Math.ceil(left / 1000) * 1000)}
+        </span>
       </span>
       <TimerButton label="Take 15 seconds off" onClick={() => adjust(-15)} disabled={over}>−15</TimerButton>
       <TimerButton label="Add 15 seconds" onClick={() => adjust(15)}>+15</TimerButton>

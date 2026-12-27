@@ -34,7 +34,7 @@ export default function SessionPage() {
     <>
       <PageHeader title={s.name} back="/history" />
       {justSaved && (
-        <p className="brand-gradient headline mb-4 flex items-center gap-3 rounded-3xl p-5 text-2xl text-ink" role="status">
+        <p className="bg-brand headline mb-4 flex items-center gap-3 rounded-3xl p-5 text-2xl text-ink" role="status">
           <Check className="size-8 shrink-0" strokeWidth={3} aria-hidden />Workout saved
         </p>
       )}

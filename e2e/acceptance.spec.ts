@@ -16,9 +16,9 @@ test('01 first start: setup, theme, photo, reload and reduced motion', async ({ 
   await noSidewaysScroll(page);
   await page.getByRole('button', { name: 'Start lifting' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hello Sam' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Hi, Sam' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hello Sam' })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/light/);
   await expect(page.getByText('75.5 kg')).toBeVisible();
   await expect(page.getByText('Your story starts here')).toBeVisible();
