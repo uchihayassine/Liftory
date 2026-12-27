@@ -1,0 +1,139 @@
+'use client';
+
+import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { useRef, useState } from 'react';
+import { restoreBackup, BackupError, parseBackup } from '@/lib/backup';
+import { dayKey } from '@/lib/dates';
+import { db } from '@/lib/db';
+import { usePhotos } from '@/lib/hooks';
+import { save, toast } from '@/lib/notify';
+import { addPhotos, swapPhotos } from '@/lib/photos';
+import type { Unit } from '@/lib/types';
+import { toKg } from '@/lib/units';
+import { Button, Choice, IconButton } from './ui';
+
+export function ThemeChoice() {
+  const { theme = 'dark', setTheme } = useTheme();
+  return (
+    <Choice
+      label="Theme"
+      value={theme}
+      onChange={setTheme}
+      options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]}
+    />
+  );
+}
+
+export const UnitChoice = ({ value, onChange }: { value: Unit; onChange: (unit: Unit) => void }) => (
+  <Choice label="Weight unit" value={value} onChange={onChange} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
+);
+
+export const TargetChoice = ({ value, onChange }: { value: number; onChange: (target: number) => void }) => (
+  <Choice label="Workouts per week" value={value} onChange={onChange} options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) }))} />
+);
+
+/** Saves a body weight for a day, replacing an earlier one from the same day. */
+export const saveBodyWeight = (value: number, unit: Unit, day = dayKey(Date.now())) =>
+  save(db.bodyWeights.put({ id: day, kg: toKg(value, unit), updatedAt: Date.now() }));
+
+export function PhotoManager() {
+  const photos = usePhotos();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        data-testid="photo-input"
+        onChange={async (e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = '';
+          if (!files.length) return;
+          setBusy(true);
+          const failed = await save(addPhotos(files));
+          setBusy(false);
+          if (failed?.length) toast(`Could not read ${failed.join(', ')}. Try a JPEG or PNG.`);
+        }}
+      />
+      {photos.length > 0 && (
+        <ul className="mb-3 grid grid-cols-1 gap-3">
+          {photos.map((p, i) => (
+            <li key={p.id} className="flex gap-3 rounded-2xl bg-raised p-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local blob */}
+              <img src={p.url} alt={`Gym photo ${i + 1}`} className="h-28 w-20 shrink-0 rounded-xl object-cover" style={{ objectPosition: `${p.x}% ${p.y}%` }} />
+              <div className="min-w-0 flex-1">
+                {(['x', 'y'] as const).map((axis) => (
+                  <label key={axis} className="flex min-h-9 items-center gap-2 text-sm">
+                    <span className="w-16 shrink-0">{axis === 'x' ? 'Sideways' : 'Up/down'}</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      defaultValue={p[axis]}
+                      onChange={(e) => save(db.photos.update(p.id, { [axis]: Number(e.target.value) }))}
+                      className="w-0 min-w-0 flex-1 accent-accent"
+                    />
+                  </label>
+                ))}
+                <div className="flex justify-end">
+                  <IconButton label={`Move photo ${i + 1} earlier`} disabled={i === 0} onClick={() => save(swapPhotos(p.id, photos[i - 1]!.id))}><ArrowLeft aria-hidden /></IconButton>
+                  <IconButton label={`Move photo ${i + 1} later`} disabled={i === photos.length - 1} onClick={() => save(swapPhotos(p.id, photos[i + 1]!.id))}><ArrowRight aria-hidden /></IconButton>
+                  <IconButton
+                    label={`Remove photo ${i + 1}`}
+                    onClick={async () => {
+                      const row = await db.photos.get(p.id);
+                      await save(db.photos.delete(p.id));
+                      if (row) toast('Photo removed', () => db.photos.put(row));
+                    }}
+                  >
+                    <Trash2 aria-hidden />
+                  </IconButton>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button className="w-full" disabled={busy} onClick={() => input.current?.click()}>
+        <ImagePlus aria-hidden />{busy ? 'Adding…' : 'Add gym photos'}
+      </Button>
+      <p className="mt-2 text-sm text-muted">Photos stay on this device. Nothing is uploaded.</p>
+    </div>
+  );
+}
+
+export function RestoreButton({ look }: { look?: 'plain' | 'dark' }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState('');
+  return (
+    <div>
+      <input
+        ref={input}
+        type="file"
+        accept=".json,application/json"
+        hidden
+        data-testid="restore-input"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          setError('');
+          try {
+            const n = await save(restoreBackup(parseBackup(await file.text())));
+            if (n) toast(`Restored ${n.workouts} workouts, ${n.routines} routines and ${n.bodyWeights} body weights`);
+          } catch (problem) {
+            setError(problem instanceof BackupError ? problem.message : 'This file could not be read.');
+          }
+        }}
+      />
+      <Button look={look} className="w-full" onClick={() => input.current?.click()}>Restore from a backup</Button>
+      <p role="alert" className="mt-2 text-danger empty:hidden">{error}</p>
+    </div>
+  );
+}

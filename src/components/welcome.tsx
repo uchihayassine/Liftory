@@ -1,0 +1,98 @@
+'use client';
+
+import { useState } from 'react';
+import { saveSettings } from '@/lib/db';
+import { useAppData, useNeedsInstall } from '@/lib/hooks';
+import { save } from '@/lib/notify';
+import { parseDecimal } from '@/lib/units';
+import { GymBackground } from './gym-background';
+import { Wordmark } from './logo';
+import { PhotoManager, RestoreButton, saveBodyWeight, TargetChoice, ThemeChoice, UnitChoice } from './preferences';
+import { Button, Card, Field, inputClass } from './ui';
+
+export function Welcome() {
+  const { settings } = useAppData();
+  const [step, setStep] = useState<'hero' | 'setup'>('hero');
+  const needsInstall = useNeedsInstall();
+
+  if (step === 'setup') return <Setup />;
+  return (
+    <main className="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden bg-ink p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
+      <div className="absolute inset-0 -z-10"><GymBackground settings={settings} /></div>
+      <Wordmark className="text-3xl text-ink" />
+      <div className="mx-auto w-full max-w-md">
+        <h1 className="headline text-[clamp(2.5rem,14.5vw,4.25rem)] uppercase">
+          <span className="block text-3xl normal-case">Build your</span>
+          <span className="block">Strongest</span>
+          <span className="block pl-[30%] text-mint">Self</span>
+        </h1>
+        <p className="mt-4 mb-6 text-lg">Every lift tells a story. Log yours, even without a signal.</p>
+        {needsInstall && (
+          <p className="mb-4 rounded-2xl bg-white/15 p-3">
+            On iPhone, first tap Share, then <strong>Add to Home Screen</strong>, and open Liftory from there.
+            Safari can clear the data of sites that are not on the Home Screen, and the two do not share data.
+          </p>
+        )}
+        <div className="grid gap-2">
+          <Button look="primary" className="text-lg" onClick={() => { setStep('setup'); scrollTo(0, 0); }}>Get started</Button>
+          <RestoreButton look="dark" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function Setup() {
+  const { settings } = useAppData();
+  const [name, setName] = useState('');
+  const [unit, setUnit] = useState(settings.unit);
+  const [target, setTarget] = useState(settings.weeklyTarget);
+  const [weight, setWeight] = useState('');
+  const [error, setError] = useState('');
+
+  async function finish(skip: boolean) {
+    const value = skip || !weight.trim() ? null : parseDecimal(weight);
+    if (!skip && weight.trim() && !value) {
+      setError('Enter a number such as 72.5, or leave it empty.');
+      return;
+    }
+    if (value) await saveBodyWeight(value, unit);
+    // Asks the browser not to clear this data when space runs low. It may say no.
+    void navigator.storage?.persist?.();
+    await save(saveSettings(skip ? { onboarded: true } : { onboarded: true, name: name.trim(), unit, weeklyTarget: target }));
+    scrollTo(0, 0);
+  }
+
+  return (
+    <main className="mx-auto max-w-lg px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="headline text-4xl">Make it yours</h1>
+        <Button look="ghost" onClick={() => finish(true)}>Skip</Button>
+      </div>
+      <form className="grid grid-cols-1 gap-4" onSubmit={(e) => { e.preventDefault(); void finish(false); }}>
+        <Card className="grid grid-cols-1 gap-5">
+          <Field label="Name (optional)">
+            <input value={name} maxLength={40} autoComplete="given-name" onChange={(e) => setName(e.target.value)} className={inputClass} />
+          </Field>
+          <UnitChoice value={unit} onChange={setUnit} />
+          <TargetChoice value={target} onChange={setTarget} />
+          <Field label={`Body weight in ${unit} (optional)`}>
+            <input value={weight} inputMode="decimal" autoComplete="off" onChange={(e) => setWeight(e.target.value)} className={inputClass} aria-invalid={!!error || undefined} />
+          </Field>
+          <p role="alert" className="-mt-4 text-danger empty:hidden">{error}</p>
+          <ThemeChoice />
+        </Card>
+        <Card>
+          <h2 className="mb-1 font-semibold">Gym photos (optional)</h2>
+          <p className="mb-3 text-muted">They become the moving background on Home.</p>
+          <PhotoManager />
+        </Card>
+        <p className="px-1 text-sm text-muted">
+          Everything you log is saved only on this device. Clearing browser data or losing the device erases it,
+          so export a backup now and then from Profile.
+        </p>
+        <Button look="primary" type="submit" className="text-lg">Start lifting</Button>
+      </form>
+    </main>
+  );
+}
