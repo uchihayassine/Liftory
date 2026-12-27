@@ -60,4 +60,4 @@ On iPhone, open the site in Safari, tap Share, then Add to Home Screen, and use 
 
 ## Hosting on Vercel
 
-`vercel.json` holds the settings. Import the repository in Vercel and deploy. The app has not been deployed yet, so this step is untested.
+`vercel.json` holds the settings. Vercel publishes every push to `main` at https://liftory-tau.vercel.app.
