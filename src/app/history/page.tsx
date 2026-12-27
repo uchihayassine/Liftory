@@ -49,7 +49,7 @@ export default function HistoryPage() {
           <ul className="grid gap-3">
             {list.map((s) => (
               <li key={s.id}>
-                <Link href={`/history/session?id=${s.id}`} data-testid="history-entry" className="flex items-center gap-3 rounded-3xl bg-card p-4">
+                <Link href={`/history/session?id=${s.id}`} data-testid="history-entry" className="flex items-center gap-3 glass rounded-[28px] p-4">
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm text-muted">{formatDate(s.startedAt)}</span>
                     <span className="headline block text-xl break-words">{s.name}</span>

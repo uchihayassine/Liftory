@@ -53,7 +53,7 @@ export default function ExercisePage() {
           <ul className="grid gap-3">
             {history.slice(0, 20).map(({ session, exercise }) => (
               <li key={exercise.id}>
-                <Link href={`/history/session?id=${session.id}`} className="block rounded-3xl bg-card p-4">
+                <Link href={`/history/session?id=${session.id}`} className="block glass rounded-[28px] p-4">
                   <span className="block text-sm text-muted">{formatDate(session.startedAt)} · {session.name}</span>
                   <span className="block font-semibold">{countedSets(exercise).map((s) => describeSet(s, exercise.kind, unit)).join(', ')}</span>
                 </Link>

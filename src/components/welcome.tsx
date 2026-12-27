@@ -5,40 +5,54 @@ import { saveSettings } from '@/lib/db';
 import { useAppData, useNeedsInstall } from '@/lib/hooks';
 import { save } from '@/lib/notify';
 import { parseDecimal } from '@/lib/units';
-import { GymBackground } from './gym-background';
 import { Wordmark } from './logo';
 import { PhotoManager, RestoreButton, saveBodyWeight, TargetChoice, ThemeChoice, UnitChoice } from './preferences';
 import { Button, Card, Field, inputClass } from './ui';
 
 export function Welcome() {
-  const { settings } = useAppData();
   const [step, setStep] = useState<'hero' | 'setup'>('hero');
   const needsInstall = useNeedsInstall();
 
   if (step === 'setup') return <Setup />;
   return (
-    <main className="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden bg-ink p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
-      <div className="absolute inset-0 -z-10"><GymBackground settings={settings} scrim /></div>
-      <Wordmark className="text-3xl text-white" />
+    <main className="dark glow relative isolate flex min-h-dvh flex-col justify-between gap-6 overflow-hidden p-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-text">
+      <Wordmark className="text-3xl" />
+      <GlassBarbell />
       <div className="mx-auto w-full max-w-md">
-        <h1 className="headline text-[clamp(3.5rem,20vw,6.5rem)] leading-[1.02]! uppercase">
-          <span className="block text-4xl normal-case">Build your</span>
-          <span className="block">Strongest</span>
-          <span className="block text-brand">Self</span>
-        </h1>
+        <h1 className="headline text-[clamp(2.75rem,14vw,4.25rem)] leading-[1.02]!">Build your strongest self</h1>
         <p className="mt-4 mb-6 text-lg">Every lift tells a story. Log yours, even without a signal.</p>
         {needsInstall && (
-          <p className="mb-4 rounded-2xl bg-white/15 p-3">
+          <p className="mb-4 rounded-2xl glass p-3">
             On iPhone, first tap Share, then <strong>Add to Home Screen</strong>, and open Liftory from there.
             Safari can clear the data of sites that are not on the Home Screen, and the two do not share data.
           </p>
         )}
         <div className="grid gap-2">
           <Button look="primary" className="text-lg" onClick={() => { setStep('setup'); scrollTo(0, 0); }}>Get started</Button>
-          <RestoreButton look="dark" />
+          <RestoreButton look="glass" />
         </div>
       </div>
     </main>
+  );
+}
+
+/** A loaded barbell made of the same glass as the cards. */
+function GlassBarbell() {
+  const plates = [[96, 62, 40], [142, 84, 30], [178, 110, 20]] as const;
+  return (
+    <svg viewBox="0 0 400 260" className="mx-auto min-h-0 w-full max-w-md flex-1 overflow-visible" aria-hidden>
+      <defs>
+        <linearGradient id="glass" x2="1" y2="1"><stop stopColor="#fff" stopOpacity="0.42" /><stop offset="1" stopColor="#fff" stopOpacity="0.08" /></linearGradient>
+      </defs>
+      <rect x="-400" y="125" width="1200" height="10" rx="5" fill="#fff" opacity="0.75" />
+      {[0, 1].map((side) => (
+        <g key={side} transform={side ? 'translate(400 0) scale(-1 1)' : undefined}>
+          {plates.map(([x, y, width], i) => (
+            <rect key={x} x={x - 70} y={y - 40} width={width} height={260 - 2 * (y - 40)} rx="14" fill={i === 1 ? '#19dba6' : 'url(#glass)'} fillOpacity={i === 1 ? 0.85 : 1} stroke="#fff" strokeOpacity="0.4" />
+          ))}
+        </g>
+      ))}
+    </svg>
   );
 }
 

@@ -26,6 +26,8 @@ db.version(1).stores({
   bodyWeights: 'id',
   photos: 'id, order',
 });
+// Photos are in color since the Glass look. Before it, black and white was on without anyone choosing it.
+db.version(2).upgrade((tx) => tx.table('settings').toCollection().modify({ photoMono: false }));
 
 /** crypto.randomUUID is missing on plain http, for example when testing over the local network. */
 export function newId() {

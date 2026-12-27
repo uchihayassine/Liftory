@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
-import type { Settings } from '@/lib/types';
+import { useAppData } from '@/lib/hooks';
 import { GymBackground } from './gym-background';
 
-/** A photo filling the top of the screen, edge to edge on phones, with the page overlapping it. */
-export const PhotoTop = ({ settings, children, panel }: { settings: Settings; children?: ReactNode; panel: ReactNode }) => (
-  <>
-    <div className="relative isolate -mx-4 -mt-[max(1rem,env(safe-area-inset-top))] grid h-[clamp(17rem,46dvh,26rem)] content-end justify-items-center pb-12 lg:mx-0 lg:mt-0 lg:overflow-hidden lg:rounded-t-[30px]">
-      <div className="absolute inset-0 -z-10"><GymBackground settings={settings} /></div>
+/** The top of a page: the owner's photo fading into the page with the title over its lower part, or just the title. */
+export function PhotoTop({ header, children }: { header?: ReactNode; children: ReactNode }) {
+  const { settings, hasPhotos } = useAppData();
+  if (!hasPhotos) return <>{header}<div className={header ? 'mt-10' : 'mt-4'}>{children}</div></>;
+  return (
+    <>
+      <div className="photo-fade absolute inset-x-0 top-0 -z-10 h-[66svh] lg:left-60"><GymBackground settings={settings} /></div>
+      {/* The title starts where the photo has faded enough to read text on it. */}
+      <div className="min-h-[calc(41svh-max(1rem,env(safe-area-inset-top)))] text-white">{header}</div>
       {children}
-    </div>
-    <div className="relative -mx-4 -mt-7 rounded-t-[30px] bg-bg px-4 pt-6 lg:mx-0 lg:px-0">{panel}</div>
-  </>
-);
+    </>
+  );
+}

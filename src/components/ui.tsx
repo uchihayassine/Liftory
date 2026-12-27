@@ -8,8 +8,8 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
 const BUTTON = {
-  primary: 'bg-brand text-ink',
-  dark: 'bg-ink text-white border border-white/25',
+  primary: 'bg-primary text-on-primary',
+  glass: 'glass',
   plain: 'bg-raised text-text',
   danger: 'border border-danger text-danger',
   ghost: 'text-accent',
@@ -17,7 +17,7 @@ const BUTTON = {
 type ButtonLook = { look?: keyof typeof BUTTON };
 const buttonClass = (look: keyof typeof BUTTON, className?: string) =>
   cx(
-    'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center font-bold active:opacity-80 disabled:opacity-50',
+    'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center font-semibold active:opacity-80 disabled:opacity-50',
     BUTTON[look],
     className,
   );
@@ -40,7 +40,7 @@ export const IconButton = ({ label, className, ...props }: ComponentProps<'butto
 );
 
 export const Card = ({ className, ...props }: ComponentProps<'section'>) => (
-  <section className={cx('rounded-3xl bg-card p-4', className)} {...props} />
+  <section className={cx('glass rounded-[28px] p-4', className)} {...props} />
 );
 
 export function PageHeader({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
@@ -65,21 +65,21 @@ export const SectionTitle = ({ children, action }: { children: ReactNode; action
 );
 
 export const Empty = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="rounded-3xl border border-dashed border-line px-5 py-8 text-center">
+  <div className="rounded-[28px] border border-dashed border-line px-5 py-8 text-center">
     <p className="font-bold">{title}</p>
     <div className="mt-1 text-muted">{children}</div>
   </div>
 );
 
 export const Stat = ({ label, value }: { label: string; value: ReactNode }) => (
-  <div className="rounded-2xl bg-card p-3">
+  <div className="glass rounded-[22px] p-3">
     <dt className="text-sm text-muted">{label}</dt>
     <dd className="headline mt-0.5 text-2xl">{value}</dd>
   </div>
 );
 
 export const inputClass =
-  'min-h-12 w-full min-w-0 rounded-xl border border-field bg-well px-3 text-text placeholder:text-muted';
+  'min-h-12 w-full min-w-0 rounded-2xl border border-field bg-well px-3 text-text placeholder:text-muted';
 
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
   <label className="block">
@@ -125,7 +125,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
             onClick={() => onChange(o.value)}
             className={cx(
               'min-h-11 min-w-9 flex-auto rounded-full px-2.5 font-semibold whitespace-nowrap',
-              o.value === value ? 'bg-brand text-ink' : 'bg-raised',
+              o.value === value ? 'bg-primary text-on-primary' : 'bg-raised',
             )}
           >
             {o.label}
@@ -146,7 +146,7 @@ export function Sheet({ open, onClose, title, children, tall }: {
         <Dialog.Content
           aria-describedby={undefined}
           className={cx(
-            'sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] text-text sm:bottom-auto sm:top-[6dvh] sm:rounded-3xl',
+            'sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-[32px] border border-edge bg-panel pb-[env(safe-area-inset-bottom)] text-text sm:bottom-auto sm:top-[6dvh] sm:rounded-[32px]',
             tall && 'h-[92dvh] sm:h-[86dvh]',
           )}
         >

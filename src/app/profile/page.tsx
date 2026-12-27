@@ -27,23 +27,18 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PhotoTop
-        settings={s}
-        panel={
-          <>
-            <h1 className="headline text-[2.6rem] break-words">{s.name || 'Profile'}</h1>
-            <p className="text-muted">
-              {first ? `Training since ${new Date(first.startedAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : 'Your numbers build up here as you train.'}
-            </p>
-            <dl className="mt-4 grid grid-cols-3 gap-2.5">
-              <Stat label="Workouts" value={sessions.length} />
-              <Stat label="Body weight" value={weight ? `${formatLoad(weight.kg, s.unit, 1)} ${s.unit}` : '–'} />
-              <Stat label="Trained" value={`${formatNumber(hours, hours < 10 ? 1 : 0)} h`} />
-            </dl>
-            <TopLift />
-          </>
-        }
-      />
+      <PhotoTop>
+        <h1 className="headline text-5xl break-words">{s.name || 'Profile'}</h1>
+        <p className="mt-1">
+          {first ? `Training since ${new Date(first.startedAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` : 'Your numbers build up here as you train.'}
+        </p>
+        <dl className="mt-4 grid grid-cols-3 gap-2.5">
+          <Stat label="Workouts" value={sessions.length} />
+          <Stat label="Body weight" value={weight ? `${formatLoad(weight.kg, s.unit, 1)} ${s.unit}` : '–'} />
+          <Stat label="Trained" value={`${formatNumber(hours, hours < 10 ? 1 : 0)} h`} />
+        </dl>
+        <TopLift />
+      </PhotoTop>
       <SectionTitle>Preferences</SectionTitle>
       <Card className="grid gap-5">
         <Field label="Name"><LiveText value={s.name} maxLength={40} placeholder="Optional" onSave={(name) => set({ name: name.trim() })} /></Field>
@@ -91,7 +86,7 @@ export default function ProfilePage() {
       <SectionTitle>Gym photos</SectionTitle>
       <Card className="grid gap-4">
         <PhotoManager />
-        <Switch label="Black and white" hint="Matches the look of the app." checked={s.photoMono} onChange={(photoMono) => set({ photoMono })} />
+        <Switch label="Black and white" checked={s.photoMono} onChange={(photoMono) => set({ photoMono })} />
         <Switch label="Moving background" hint="Turn off for a still photo and less battery use." checked={s.photoMotion} onChange={(photoMotion) => set({ photoMotion })} />
         <label className="block">
           <span className="mb-1 block font-semibold">Darken photos</span>

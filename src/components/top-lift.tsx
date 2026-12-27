@@ -29,17 +29,20 @@ export function TopLift() {
   const line = points.map((p) => `${((p.time - from) / length) * 300},${68 - ((p.value - low) / span) * 58}`).join(' ');
 
   return (
-    <Link href={`/exercises/detail?id=${id}`} className="mt-3 block rounded-3xl bg-card p-4">
+    <Link href={`/exercises/detail?id=${id}`} className="mt-3 block glass rounded-[28px] p-4">
       <span className="flex items-center justify-between gap-3">
-        <span className="min-w-0 font-bold">{name}</span>
-        <span className="headline flex shrink-0 items-center gap-2 text-2xl text-accent">
+        <span className="min-w-0 font-semibold">{name}</span>
+        <span className="headline flex shrink-0 items-center gap-2 text-2xl">
           {formatLoad(last.value, unit)} {unit}
-          <ArrowRight className="size-5" aria-hidden />
+          <ArrowRight className="size-5 text-muted" aria-hidden />
         </span>
       </span>
       {points.length > 1 && (
         <svg viewBox="0 0 300 76" preserveAspectRatio="none" className="mt-3 h-19 w-full text-accent" aria-hidden>
-          <polygon points={`0,76 ${line} 300,76`} fill="currentColor" opacity="0.18" />
+          <defs>
+            <linearGradient id="lift" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity="0.45" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient>
+          </defs>
+          <polygon points={`0,76 ${line} 300,76`} fill="url(#lift)" />
           <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
       )}

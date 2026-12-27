@@ -108,7 +108,7 @@ export function PhotoManager() {
   );
 }
 
-export function RestoreButton({ look }: { look?: 'plain' | 'dark' }) {
+export function RestoreButton({ look }: { look?: 'plain' | 'glass' }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   return (

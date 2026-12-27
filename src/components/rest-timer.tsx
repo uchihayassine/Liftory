@@ -33,6 +33,7 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
   const left = restLeftMs(rest, now);
   if (!paused && now > rest.deadline + LINGER_MS) return null;
   const over = left === 0;
+  const share = Math.min(100, (left / (rest.totalSec * 1000)) * 100);
 
   const adjust = (sec: number) => change((r) => {
     const next = Math.max(0, restLeftMs(r, Date.now()) + sec * 1000);
@@ -40,11 +41,14 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
   });
 
   return (
-    <div role="group" aria-label="Rest timer" className="pointer-events-auto relative flex items-center gap-0.5 overflow-hidden rounded-3xl border border-white/20 bg-[#1e2121] py-2 pr-2 pl-4 text-white shadow-xl">
-      <div className="absolute bottom-0 left-0 h-1 bg-brand" style={{ width: `${Math.min(100, (left / (rest.totalSec * 1000)) * 100)}%` }} aria-hidden />
-      <span className="relative flex-1 text-brand" role="timer">
-        <span className="block text-xs text-[#a3adaa]">{paused ? 'Paused' : 'Rest'}</span>
-        <span className={cx('headline tabular-nums', over ? 'text-2xl' : 'text-[2.75rem] leading-none')} data-testid="rest-left">
+    <div role="group" aria-label="Rest timer" className="glass-bar pointer-events-auto flex items-center gap-0.5 rounded-[34px] py-2.5 pr-2 pl-3.5 text-text shadow-xl">
+      <svg viewBox="0 0 40 40" className="mr-2.5 size-11 shrink-0 -rotate-90 max-[23rem]:hidden" fill="none" strokeWidth="5" aria-hidden>
+        <circle cx="20" cy="20" r="17" className="stroke-raised" />
+        <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${share} 100`} className="stroke-accent" />
+      </svg>
+      <span className="flex-1" role="timer">
+        <span className="block text-xs text-muted">{paused ? 'Paused' : 'Rest'}</span>
+        <span className={cx('headline block tabular-nums', over ? 'text-xl' : 'text-4xl leading-none')} data-testid="rest-left">
           {over ? 'Rest over' : formatClock(Math.ceil(left / 1000) * 1000)}
         </span>
       </span>
@@ -53,7 +57,7 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
       {!over && (
         <IconButton
           label={paused ? 'Resume rest' : 'Pause rest'}
-          className="relative hover:bg-white/15"
+          className="hover:bg-raised"
           onClick={() => change((r) => r.pausedLeftMs === null
             ? { ...r, pausedLeftMs: restLeftMs(r, Date.now()) }
             : { ...r, deadline: Date.now() + r.pausedLeftMs, pausedLeftMs: null })}
@@ -61,11 +65,11 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
         </IconButton>
       )}
-      <IconButton label={over ? 'Close timer' : 'Skip rest'} className="relative hover:bg-white/15" onClick={() => change(() => null)}><X aria-hidden /></IconButton>
+      <IconButton label={over ? 'Close timer' : 'Skip rest'} className="hover:bg-raised" onClick={() => change(() => null)}><X aria-hidden /></IconButton>
     </div>
   );
 }
 
 const TimerButton = ({ label, className, ...props }: React.ComponentProps<'button'> & { label: string }) => (
-  <button type="button" aria-label={label} className={cx('relative min-h-11 min-w-11 rounded-full font-bold hover:bg-white/15 disabled:opacity-40', className)} {...props} />
+  <button type="button" aria-label={label} className={cx('min-h-11 min-w-11 rounded-full font-semibold hover:bg-raised disabled:opacity-40', className)} {...props} />
 );

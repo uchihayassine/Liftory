@@ -154,6 +154,6 @@ export const DEFAULT_SETTINGS: Settings = {
   vibration: true,
   photoOverlay: 10,
   photoMotion: true,
-  photoMono: true,
+  photoMono: false,
   lastExportAt: null,
 };

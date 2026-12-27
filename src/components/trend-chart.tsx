@@ -34,7 +34,7 @@ export function TrendChart({ title, unit, points }: { title: string; unit: strin
               content={({ active, payload }) => {
                 const point = payload?.[0]?.payload as Point | undefined;
                 return active && point ? (
-                  <div className="rounded-xl border border-line bg-bg px-3 py-2 text-sm shadow-lg">
+                  <div className="rounded-xl border border-line bg-panel px-3 py-2 text-sm shadow-lg">
                     <strong className="block">{formatNumber(point.value, 1)} {unit}</strong>
                     <span className="text-muted">{formatDate(point.time)}</span>
                   </div>
@@ -43,8 +43,8 @@ export function TrendChart({ title, unit, points }: { title: string; unit: strin
             />
             <Line
               dataKey="value" stroke="var(--accent)" strokeWidth={2} isAnimationActive={!reduced}
-              dot={points.length <= 40 ? { r: 4, fill: 'var(--accent)', stroke: 'var(--card)', strokeWidth: 2 } : false}
-              activeDot={{ r: 6, fill: 'var(--accent)', stroke: 'var(--card)', strokeWidth: 2 }}
+              dot={points.length <= 40 ? { r: 4, fill: 'var(--accent)', stroke: 'var(--panel)', strokeWidth: 2 } : false}
+              activeDot={{ r: 6, fill: 'var(--accent)', stroke: 'var(--panel)', strokeWidth: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>

@@ -31,7 +31,7 @@ function Logger({ session }: { session: Session }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 -mx-4 mb-4 flex items-center gap-2 bg-bg px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 lg:mx-0 lg:px-0">
+      <header className="glass-bar sticky top-[max(0.5rem,env(safe-area-inset-top))] z-30 -mx-1.5 mb-4 flex items-center gap-2 rounded-full p-1.5">
         <Elapsed session={session} />
         <span className="flex-1 text-right text-sm text-muted">{done} of {sets.length} sets</span>
         <Button look="primary" className="px-6" onClick={() => setFinishing(true)}>Finish</Button>
@@ -193,7 +193,7 @@ function RoutineCard({ routine: r }: { routine: Routine }) {
         <DropdownMenu.Root>
           <DropdownMenu.Trigger aria-label={`Options for ${r.name}`} className="-mt-1 -mr-2 grid size-11 place-items-center rounded-full hover:bg-raised"><MoreVertical aria-hidden /></DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" className="z-50 min-w-48 rounded-2xl border border-line bg-card p-1.5 text-text shadow-xl">
+            <DropdownMenu.Content align="end" className="z-50 min-w-48 rounded-2xl border border-line bg-panel p-1.5 text-text shadow-xl">
               <MenuItem icon={<Pencil />} onSelect={() => router.push(`/routines/edit?id=${r.id}`)}>Edit</MenuItem>
               <MenuItem icon={<Copy />} onSelect={() => save(duplicateRoutine(r))}>Duplicate</MenuItem>
               <MenuItem icon={<Trash2 />} danger onSelect={async () => {

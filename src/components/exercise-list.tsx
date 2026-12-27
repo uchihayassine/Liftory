@@ -128,7 +128,7 @@ function PickerBody({ single, onPick }: { single?: boolean; onPick: (exercises: 
         />
       </div>
       {picked.length > 0 && (
-        <div className="sticky -bottom-5 -mx-5 -mb-5 border-t border-line bg-card px-5 py-3">
+        <div className="sticky -bottom-5 -mx-5 -mb-5 border-t border-line bg-panel px-5 py-3">
           <Button look="primary" className="w-full" onClick={() => onPick(picked)}>
             Add {picked.length} {picked.length === 1 ? 'exercise' : 'exercises'}
           </Button>
@@ -200,7 +200,7 @@ export function ExerciseForm({ initial, initialName = '', onSaved, onCancel }: {
                 type="button"
                 aria-pressed={on}
                 onClick={() => patch({ secondary: on ? form.secondary.filter((x) => x !== m) : [...form.secondary, m] })}
-                className={cx('min-h-11 rounded-full px-3.5', on ? 'bg-brand font-semibold text-ink' : 'bg-raised')}
+                className={cx('min-h-11 rounded-full px-3.5', on ? 'bg-primary font-semibold text-on-primary' : 'bg-raised')}
               >
                 {m}
               </button>

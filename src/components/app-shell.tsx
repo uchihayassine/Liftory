@@ -41,9 +41,12 @@ function Loaded({ children }: { children: ReactNode }) {
   const active = useActive();
   const path = usePathname();
 
+  const backdrop = <div aria-hidden className={cx('fixed inset-0 -z-20', path === '/' ? 'glow' : 'glow-calm')} />;
+
   if (!data || active === undefined) {
     return (
       <div className="grid min-h-dvh place-items-center" role="status" aria-label="Loading">
+        {backdrop}
         <LogoMark className="size-16 text-accent" />
       </div>
     );
@@ -51,6 +54,7 @@ function Loaded({ children }: { children: ReactNode }) {
 
   return (
     <AppDataContext value={data}>
+      {backdrop}
       {data.settings.onboarded ? (
         <StartWorkoutProvider>
           <Sidebar path={path} training={!!active} />
@@ -76,7 +80,7 @@ function Loaded({ children }: { children: ReactNode }) {
 const isCurrent = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
 const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
-  <nav aria-label="Main" className="bottom-nav pointer-events-auto flex justify-between rounded-full border border-line bg-card p-1.5 shadow-xl lg:hidden">
+  <nav aria-label="Main" className="bottom-nav pointer-events-auto flex justify-between glass-bar rounded-full p-1.5 shadow-xl lg:hidden">
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
       const resume = href === '/workout' && training;
@@ -86,7 +90,7 @@ const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
           href={href}
           aria-current={current ? 'page' : undefined}
           aria-label={resume ? 'Workout, in progress' : label}
-          className={cx('grid size-13 place-items-center rounded-full', current ? 'bg-brand text-ink' : resume ? 'border-2 border-accent text-accent' : 'text-muted')}
+          className={cx('grid size-13 place-items-center rounded-full', current ? 'bg-primary text-on-primary' : resume ? 'border-2 border-accent text-accent' : 'text-muted')}
         >
           {resume ? <Play className="ml-0.5 fill-current" aria-hidden /> : <Icon aria-hidden />}
         </Link>
@@ -96,12 +100,12 @@ const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
 );
 
 const Sidebar = ({ path, training }: { path: string; training: boolean }) => (
-  <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-1 border-r border-line bg-card p-4 lg:flex">
+  <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-1 glass-bar border-y-0 border-l-0 p-4 lg:flex">
     <Wordmark className="mb-6 px-3 pt-3 text-3xl text-accent" />
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
       return (
-        <Link key={href} href={href} aria-current={current ? 'page' : undefined} className={cx('flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold', current ? 'bg-brand text-ink' : 'hover:bg-raised')}>
+        <Link key={href} href={href} aria-current={current ? 'page' : undefined} className={cx('flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold', current ? 'bg-primary text-on-primary' : 'hover:bg-raised')}>
           <Icon aria-hidden />
           {href === '/workout' && training ? 'Resume workout' : label}
         </Link>

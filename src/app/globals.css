@@ -1,46 +1,62 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter/wght.css';
-@import '@fontsource/anton/latin.css';
-@import '@fontsource/anton/latin-ext.css';
+@import '@fontsource-variable/geist/wght.css';
 
 :root {
   color-scheme: light;
-  --bg: #f1f3f2;
-  --card: #ffffff;
-  --raised: #e3e7e5;
-  --well: #f1f3f2;
-  --text: #0e0f0f;
-  --muted: #55605d;
-  --line: #d3d9d6;
-  --field: #7a8582;
-  --accent: #08775a;
-  --danger: #b3261e;
+  --bg: #eaf2ef;
+  --glow-1: #8fe3c8;
+  --glow-2: #a5dbe4;
+  --glow-3: #c0eadc;
+  --card: #ffffff94;
+  --card-top: #ffffffd9;
+  --edge: #ffffff;
+  --panel: #f6faf8;
+  --raised: #0b2a2014;
+  --well: #ffffffb3;
+  --text: #07130f;
+  --muted: #3d4a46;
+  --line: #0b2a2026;
+  --field: #5f6f69;
+  --accent: #04563f;
+  --danger: #9c1c15;
+  --primary: #07130f;
+  --on-primary: #ffffff;
 }
 .dark {
   color-scheme: dark;
-  --bg: #141616;
-  --card: #1e2121;
-  --raised: #2d3232;
-  --well: #0e0f0f;
+  --bg: #07100d;
+  --glow-1: #0f7d60;
+  --glow-2: #0a5662;
+  --glow-3: #0c4a3e;
+  --card: #ffffff0d;
+  --card-top: #ffffff24;
+  --edge: #ffffff26;
+  --panel: #14201c;
+  --raised: #ffffff1f;
+  --well: #0000004d;
   --text: #ffffff;
-  --muted: #a3adaa;
-  --line: #323837;
-  --field: #7c8784;
+  --muted: #bccbc5;
+  --line: #ffffff26;
+  --field: #93a59e;
   --accent: #19dba6;
-  --danger: #ff9d94;
+  --danger: #ffa79f;
+  --primary: #ffffff;
+  --on-primary: #07100d;
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
   --color-brand: #19dba6;
-  --color-ink: #0e0f0f;
+  --color-ink: #07100d;
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-panel: var(--panel);
   --color-well: var(--well);
   --color-bg: var(--bg);
-  --color-card: var(--card);
   --color-raised: var(--raised);
   --color-text: var(--text);
   --color-muted: var(--muted);
+  --color-edge: var(--edge);
   --color-line: var(--line);
   --color-field: var(--field);
   --color-accent: var(--accent);
@@ -58,13 +74,45 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
-/* Tall display lettering for titles and numbers. It has one weight, so nothing may fake a bolder one. */
+/* Titles and numbers. */
 @utility headline {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0.01em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
   line-height: 1.12;
+}
+
+/* A see-through card. What is behind it is already soft, so it needs no costly blur. */
+@utility glass {
+  border: 1px solid var(--edge);
+  background: linear-gradient(150deg, var(--card-top), var(--card));
+}
+
+/* Bars that float over moving content: these do blur it. */
+@utility glass-bar {
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--panel) 91%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+
+/* The colored light behind every screen. */
+@utility glow {
+  background:
+    radial-gradient(28rem 24rem at 92% -2%, var(--glow-1), transparent 72%),
+    radial-gradient(24rem 27rem at -6% 36%, var(--glow-2), transparent 72%),
+    radial-gradient(27rem 24rem at 104% 84%, var(--glow-3), transparent 72%),
+    var(--bg);
+}
+/* Calmer, for screens full of numbers. */
+@utility glow-calm {
+  background: radial-gradient(34rem 20rem at 50% -4%, var(--glow-1), transparent 75%), var(--bg);
+}
+
+/* Lets the bottom of a photo melt into the light behind it. Text may sit below the 60% mark. */
+@utility photo-fade {
+  --fade: linear-gradient(#000 34%, #0005 60%, transparent 92%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
 @keyframes drift {
@@ -77,6 +125,10 @@
   from { transform: translateY(24px); opacity: 0; }
 }
 .sheet { animation: sheet-in 0.18s ease-out; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-bar { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

@@ -10,6 +10,7 @@ import type { BodyWeight, Exercise, Photo, Routine, Session, Settings } from './
 
 export interface AppData {
   settings: Settings;
+  hasPhotos: boolean;
   /** Finished workouts, newest first. */
   sessions: Session[];
   routines: Routine[];
@@ -35,21 +36,23 @@ export function useLoadAppData(): AppData | undefined {
   const sessions = useLiveQuery(async () => (await db.sessions.toArray()).sort(newestFirst));
   const routines = useLiveQuery(async () => (await db.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt));
   const custom = useLiveQuery(() => db.exercises.toArray());
+  const photoCount = useLiveQuery(() => db.photos.count());
   const bodyWeights = useLiveQuery(() => db.bodyWeights.orderBy('id').toArray());
 
   return useMemo(() => {
-    if (!settings || !sessions || !routines || !custom || !bodyWeights) return undefined;
+    if (!settings || !sessions || !routines || !custom || !bodyWeights || photoCount === undefined) return undefined;
     const all = [...EXERCISES, ...custom];
     const byId = new Map(all.map((e) => [e.id, e]));
     return {
       settings,
+      hasPhotos: photoCount > 0,
       sessions,
       routines,
       bodyWeights,
       exercises: all.filter((e) => !e.archived).sort((a, b) => a.name.localeCompare(b.name)),
       findExercise: (id: string) => byId.get(id),
     };
-  }, [settings, sessions, routines, custom, bodyWeights]);
+  }, [settings, sessions, routines, custom, bodyWeights, photoCount]);
 }
 
 /** Undefined while loading, null when no workout is in progress. */

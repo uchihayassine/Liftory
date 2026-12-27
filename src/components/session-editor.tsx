@@ -143,7 +143,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
     <Card aria-label={e.name}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h2 className="headline text-[1.6rem]">{e.name}</h2>
+          <h2 className="headline text-2xl">{e.name}</h2>
           <p className="mt-0.5 text-sm text-muted">
             {e.target ? `${e.target.repMin}–${e.target.repMax} reps · ` : ''}Rest {rest} s
             {e.perHand && ' · Weight per hand'}
@@ -154,7 +154,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
             <MoreVertical aria-hidden />
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" className="z-50 min-w-52 rounded-2xl border border-line bg-card p-1.5 text-text shadow-xl">
+            <DropdownMenu.Content align="end" className="z-50 min-w-52 rounded-2xl border border-line bg-panel p-1.5 text-text shadow-xl">
               <MenuItem icon={<Replace />} onSelect={onReplace}>Replace</MenuItem>
               <MenuItem icon={<Timer />} onSelect={() => setRestOpen(true)}>Rest time</MenuItem>
               <MenuItem icon={<ArrowUp />} disabled={isFirst} onSelect={() => change((_, s) => moveItem(s.exercises, e.id, -1))}>Move up</MenuItem>
@@ -199,7 +199,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   type="button"
                   aria-label={`Set ${i + 1} options, ${SET_TYPE_LABEL[s.type]}`}
                   onClick={() => setOpenSet(s.id)}
-                  className="headline min-h-12 w-full rounded-xl bg-raised text-lg"
+                  className="headline min-h-12 w-full rounded-2xl bg-raised text-lg"
                 >
                   {marks[i]}
                   {s.rpe !== null && <span className="block font-sans text-[0.7rem] leading-none font-semibold text-muted">@{s.rpe}</span>}
@@ -244,7 +244,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   aria-checked={s.done}
                   aria-label={`Set ${i + 1} done`}
                   onClick={() => toggle(s.id)}
-                  className={cx('grid h-12 w-full place-items-center rounded-xl border-2', s.done ? 'border-transparent bg-brand text-ink' : 'border-field text-muted')}
+                  className={cx('grid h-12 w-full place-items-center rounded-2xl border-2', s.done ? 'border-transparent bg-brand text-ink' : 'border-field text-muted')}
                 >
                   <Check aria-hidden strokeWidth={s.done ? 3.5 : 2} />
                 </button>
