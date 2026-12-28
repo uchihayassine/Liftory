@@ -24,6 +24,9 @@ export function formatTotal(kg: number, unit: Unit) {
   return isolate(`${fromKg(kg, unit).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })} lb`);
 }
 
+/** "1,240 kcal" */
+export const withKcal = (kcal: number) => isolate(`${formatNumber(kcal, 0)} kcal`);
+
 /** Text for an input field: no thousands separators. */
 export function loadInputText(kg: number | null, unit: Unit) {
   return kg === null ? '' : String(Math.round(fromKg(kg, unit) * 100) / 100);

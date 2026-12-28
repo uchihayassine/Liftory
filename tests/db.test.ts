@@ -76,11 +76,11 @@ describe('backup', () => {
     const before = await db.sessions.toArray();
     await clear();
     const counts = await restoreBackup(parseBackup(json));
-    expect(counts).toEqual({ workouts: 1, routines: 1, exercises: 1, bodyWeights: 1, photos: 1 });
+    expect(counts).toEqual({ workouts: 1, routines: 1, exercises: 1, bodyWeights: 1, meals: 0, photos: 1 });
     expect(await db.sessions.toArray()).toEqual(before);
     expect(await store.getActive()).not.toBeNull();
     expect(await store.getSettings()).toMatchObject({ name: 'Sam', unit: 'lb', onboarded: true });
-    expect(await restoreBackup(parseBackup(json))).toEqual({ workouts: 0, routines: 0, exercises: 0, bodyWeights: 0, photos: 0 });
+    expect(await restoreBackup(parseBackup(json))).toEqual({ workouts: 0, routines: 0, exercises: 0, bodyWeights: 0, meals: 0, photos: 0 });
   });
   it('keeps the newer version of an edited workout', async () => {
     await fill();

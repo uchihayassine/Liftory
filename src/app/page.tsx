@@ -1,10 +1,11 @@
 'use client';
 
-import { ArrowRight, Moon, Play, Plus, Sun } from 'lucide-react';
+import { ArrowRight, Camera, Moon, Play, Plus, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { useState } from 'react';
 import { BodyWeightForm } from '@/components/body-weight-form';
+import { CalorieBar } from '@/components/calorie-bar';
 import { PhotoTop } from '@/components/photo-top';
 import { ProgressRing } from '@/components/progress-ring';
 import { useStartWorkout } from '@/components/start-workout';
@@ -14,6 +15,7 @@ import { activeMs, estimateMinutes, nextRoutine, sessionSetCount, sessionVolume,
 import { addDays, dayKey, dayKeyToTime, formatClock, formatDate, formatDuration, startOfWeek, WEEK_ORDER, weekdayLetter, weekdayName } from '@/lib/dates';
 import { sessionFromRoutine } from '@/lib/db';
 import { useActive, useAppData, useNeedsInstall, useNow } from '@/lib/hooks';
+import { mealKcal, useMeals } from '@/lib/meals';
 import type { Session, Unit } from '@/lib/types';
 import { formatLoad, formatTotal, withUnit } from '@/lib/units';
 
@@ -22,6 +24,7 @@ export default function Home() {
   const active = useActive();
   const now = useNow(1000);
   const start = useStartWorkout();
+  const meals = useMeals(dayKey(now));
   const { resolvedTheme, setTheme } = useTheme();
   const needsInstall = useNeedsInstall();
   const [weighing, setWeighing] = useState(false);
@@ -76,6 +79,14 @@ export default function Home() {
         <ProgressRing value={week.length} target={weeklyTarget} />
         <BigNumber value={week.reduce((sum, s) => sum + sessionSetCount(s), 0)} label={t('Sets')} />
       </Card>
+
+      <Link href="/meals" className="glass mt-3 flex items-center gap-3 rounded-[28px] p-4">
+        <div className="min-w-0 flex-1">
+          <h2 className="mb-1.5 text-sm text-muted">{t('Calories today')}</h2>
+          <CalorieBar kcal={mealKcal((meals ?? []).flatMap((m) => m.items))} goal={settings.kcalGoal} />
+        </div>
+        <span className="flex min-h-11 items-center gap-2 rounded-full bg-raised px-4 font-semibold"><Camera className="size-5" aria-hidden />{t('Add meal')}</span>
+      </Link>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Card className="relative min-w-0">

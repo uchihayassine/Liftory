@@ -114,6 +114,23 @@ export interface BodyWeight {
   updatedAt: number;
 }
 
+export interface MealItem {
+  id: string;
+  name: string;
+  /** Null when only the calories are known. */
+  grams: number | null;
+  kcal: number;
+}
+
+export interface Meal {
+  id: string;
+  name: string;
+  /** When it was eaten. Its local calendar day is the day it counts for. */
+  at: number;
+  items: MealItem[];
+  updatedAt: number;
+}
+
 export interface Photo {
   id: string;
   blob: Blob;
@@ -140,6 +157,10 @@ export interface Settings {
   /** Shows photos in black and white. */
   photoMono: boolean;
   lastExportAt: number | null;
+  /** Calories per day to aim for, or null for none. */
+  kcalGoal: number | null;
+  /** Lets this device have meal photos read. Left out of backups, like a password. */
+  mealCode: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -156,4 +177,6 @@ export const DEFAULT_SETTINGS: Settings = {
   photoMotion: true,
   photoMono: false,
   lastExportAt: null,
+  kcalGoal: null,
+  mealCode: '',
 };

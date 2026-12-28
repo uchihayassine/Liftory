@@ -41,6 +41,12 @@ const settings = z.object({
   name: text, unit: z.enum(['kg', 'lb']), weeklyTarget: z.number().int().min(1).max(7),
   restSec: z.number().int().min(5).max(3600), autoRest: z.boolean(), sound: z.boolean(), vibration: z.boolean(),
   photoOverlay: z.number().min(0).max(80), photoMotion: z.boolean(), photoMono: z.boolean().default(false),
+  kcalGoal: count.positive().nullable().default(null),
+});
+
+const meal = z.object({
+  id, name: text, at: time, updatedAt: time,
+  items: z.array(z.object({ id, name: text, grams: count.nullable(), kcal: count })),
 });
 
 const backup = z.object({
@@ -55,6 +61,8 @@ const backup = z.object({
   bodyWeights: z.array(z.object({
     id: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), kg: z.number().positive().max(1000), updatedAt: time,
   })),
+  // Missing in backups from before meals could be logged.
+  meals: z.array(meal).default([]),
   photos: z.array(z.object({
     id, order: z.number(), x: z.number().min(0).max(100), y: z.number().min(0).max(100),
     data: z.string().startsWith('data:image/'),
@@ -79,9 +87,10 @@ function dataUrlToBlob(url: string) {
 export class BackupError extends Error {}
 
 export async function createBackup(includePhotos: boolean): Promise<Backup> {
-  const [prefs, customExercises, routines, sessions, active, bodyWeights, photos] = await Promise.all([
+  const [prefs, customExercises, routines, sessions, active, bodyWeights, meals, photos] = await Promise.all([
     getSettings(), db.exercises.toArray(), db.routines.toArray(), db.sessions.orderBy('startedAt').toArray(),
-    db.active.get('active'), db.bodyWeights.toArray(), includePhotos ? db.photos.toArray() : [],
+    db.active.get('active'), db.bodyWeights.toArray(), db.meals.orderBy('at').toArray(),
+    includePhotos ? db.photos.toArray() : [],
   ]);
   return {
     app: 'liftory',
@@ -93,6 +102,7 @@ export async function createBackup(includePhotos: boolean): Promise<Backup> {
     sessions,
     activeWorkout: active?.session ?? null,
     bodyWeights,
+    meals,
     ...(includePhotos && {
       photos: await Promise.all(photos.map(async ({ blob, ...p }) => ({ ...p, data: await blobToDataUrl(blob) }))),
     }),
@@ -139,6 +149,7 @@ export async function restoreBackup(b: Backup) {
       routines: await newer(db.routines, b.routines),
       exercises: await newer(db.exercises, b.customExercises),
       bodyWeights: await newer(db.bodyWeights, b.bodyWeights),
+      meals: await newer(db.meals, b.meals),
       photos: 0,
     };
 
