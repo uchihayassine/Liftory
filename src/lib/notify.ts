@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useSyncExternalStore } from 'react';
 
 export interface Toast { id: number; text: string; undo?: () => unknown }
@@ -45,8 +46,8 @@ export async function save<T>(write: PromiseLike<T>): Promise<T | undefined> {
     const full = error instanceof Error && /quota/i.test(`${error.name} ${error.message}`);
     set({
       saveFailed: full
-        ? 'Your last change was not saved because this device is out of storage. Free up space, then try again.'
-        : 'Your last change was not saved. Try again, and export a backup if this keeps happening.',
+        ? t('Your last change was not saved because this device is out of storage. Free up space, then try again.')
+        : t('Your last change was not saved. Try again, and export a backup if this keeps happening.'),
     });
     return undefined;
   }

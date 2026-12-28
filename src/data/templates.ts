@@ -1,9 +1,10 @@
 import { newId } from '@/lib/db';
+import type { Text } from '@/i18n';
 import type { Routine } from '@/lib/types';
 
 type Line = [exerciseId: string, sets: number, repMin: number, repMax: number, restSec: number];
 interface TemplateDay { name: string; lines: Line[] }
-export interface Program { name: string; summary: string; days: TemplateDay[] }
+export interface Program { name: string; summary: Text; days: TemplateDay[] }
 
 const push: TemplateDay = { name: 'Push', lines: [
   ['bb-bench', 3, 6, 10, 180], ['db-incline-bench', 3, 8, 12, 120], ['db-shoulder-press', 3, 8, 12, 120],

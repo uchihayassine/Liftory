@@ -8,13 +8,14 @@ import { BodyWeightForm } from '@/components/body-weight-form';
 import { PhotoTop } from '@/components/photo-top';
 import { ProgressRing } from '@/components/progress-ring';
 import { useStartWorkout } from '@/components/start-workout';
-import { Card, cx, Empty, IconButton, SectionTitle, Sheet } from '@/components/ui';
+import { Card, cx, Empty, IconButton, rich, SectionTitle, Sheet } from '@/components/ui';
+import { count, t } from '@/i18n';
 import { activeMs, estimateMinutes, nextRoutine, sessionSetCount, sessionVolume, workoutsThisWeek } from '@/lib/calc';
-import { addDays, dayKey, dayKeyToTime, formatClock, formatDate, formatDuration, startOfWeek, WEEK_ORDER, WEEKDAYS } from '@/lib/dates';
+import { addDays, dayKey, dayKeyToTime, formatClock, formatDate, formatDuration, startOfWeek, WEEK_ORDER, weekdayLetter, weekdayName } from '@/lib/dates';
 import { sessionFromRoutine } from '@/lib/db';
 import { useActive, useAppData, useNeedsInstall, useNow } from '@/lib/hooks';
 import type { Session, Unit } from '@/lib/types';
-import { formatLoad, formatTotal } from '@/lib/units';
+import { formatLoad, formatTotal, withUnit } from '@/lib/units';
 
 export default function Home() {
   const { settings, sessions, routines, findExercise, bodyWeights } = useAppData();
@@ -34,28 +35,28 @@ export default function Home() {
   const weight = bodyWeights.at(-1);
 
   const [title, detail] = active
-    ? [active.name, `In progress, ${formatClock(activeMs(active, now))}`]
+    ? [active.name, t('In progress, {time}', { time: formatClock(activeMs(active, now)) })]
     : today
-      ? [today.name, `${today.exercises.length} ${today.exercises.length === 1 ? 'exercise' : 'exercises'}, about ${estimateMinutes(today)} min`]
+      ? [today.name, t('{exercises}, about {n} min', { exercises: count(today.exercises.length, 'exercise'), n: estimateMinutes(today) })]
       : week.some((s) => dayKey(s.startedAt) === dayKey(now))
-        ? ['Done for today', 'Rest well, or keep going.']
-        : [upcoming && upcoming.offset > 0 ? 'Rest day' : 'Free day', 'Nothing planned. Train anyway?'];
+        ? [t('Done for today'), t('Rest well, or keep going.')]
+        : [upcoming && upcoming.offset > 0 ? t('Rest day') : t('Free day'), t('Nothing planned. Train anyway?')];
   const startClass = 'mt-5 flex min-h-15 w-full items-center justify-center gap-2.5 rounded-full bg-primary px-5 text-lg font-semibold text-on-primary transition-transform active:scale-98';
-  const startLabel = <><Play className="size-5 fill-current" aria-hidden />{active ? 'Resume workout' : 'Start workout'}</>;
+  const startLabel = <><Play className="size-5 fill-current" aria-hidden />{active ? t('Resume workout') : t('Start workout')}</>;
 
   return (
     <>
       <PhotoTop
         header={
           <header className="flex items-center gap-3">
-            <h1 className="min-w-0 flex-1 text-lg font-medium break-words">{name ? `Hello ${name}` : 'Ready to lift?'}</h1>
-            <IconButton className="bg-raised" label={resolvedTheme === 'dark' ? 'Use light theme' : 'Use dark theme'} onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
+            <h1 className="min-w-0 flex-1 text-lg font-medium break-words">{name ? t('Hello {name}', { name }) : t('Ready to lift?')}</h1>
+            <IconButton className="bg-raised" label={resolvedTheme === 'dark' ? t('Use light theme') : t('Use dark theme')} onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
               {resolvedTheme === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
             </IconButton>
           </header>
         }
       >
-        <h2 className="headline text-[clamp(2.75rem,14vw,3.75rem)] leading-none! break-words">{title}</h2>
+        <h2 className="headline text-[clamp(2.75rem,14vw,3.75rem)] leading-none! break-words rtl:leading-tight!">{title}</h2>
         <p className="mt-2">{detail}</p>
         {today ? (
           <button type="button" className={startClass} onClick={() => start(sessionFromRoutine(today, findExercise))}>{startLabel}</button>
@@ -66,61 +67,60 @@ export default function Home() {
 
       {needsInstall && (
         <p className="mt-4 glass rounded-[22px] p-4">
-          <strong>Your data is not safe in Safari.</strong> Export a backup from Profile, tap Share, then Add to
-          Home Screen, and restore the backup in the app you open from there.
+          {rich(t('**Your data is not safe in Safari.** Export a backup from Profile, tap Share, then Add to Home Screen, and restore the backup in the app you open from there.'))}
         </p>
       )}
 
       <Card className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
-        <BigNumber value={formatTotal(week.reduce((sum, s) => sum + sessionVolume(s), 0), unit)} label="Lifted" />
+        <BigNumber value={formatTotal(week.reduce((sum, s) => sum + sessionVolume(s), 0), unit)} label={t('Lifted')} />
         <ProgressRing value={week.length} target={weeklyTarget} />
-        <BigNumber value={week.reduce((sum, s) => sum + sessionSetCount(s), 0)} label="Sets" />
+        <BigNumber value={week.reduce((sum, s) => sum + sessionSetCount(s), 0)} label={t('Sets')} />
       </Card>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Card className="relative min-w-0">
-          <h2 className="text-sm text-muted">Body weight</h2>
+          <h2 className="text-sm text-muted">{t('Body weight')}</h2>
           {weight ? (
             <Link href="/progress#body-weight" className="mt-1.5 block">
-              <span className="headline block text-3xl">{formatLoad(weight.kg, unit, 1)} <span className="text-lg">{unit}</span></span>
+              <bdi className="headline block text-3xl">{formatLoad(weight.kg, unit, 1)} <span className="text-lg">{unit}</span></bdi>
               <span className="mt-1 block text-sm text-muted">{formatDate(dayKeyToTime(weight.id))}</span>
             </Link>
           ) : (
-            <p className="mt-3 text-sm text-muted">Not logged yet.</p>
+            <p className="mt-3 text-sm text-muted">{t('Not logged yet.')}</p>
           )}
-          <IconButton label="Log weight" className="absolute top-1.5 right-1.5" onClick={() => setWeighing(true)}><Plus aria-hidden /></IconButton>
+          <IconButton label={t('Log weight')} className="absolute top-1.5 end-1.5" onClick={() => setWeighing(true)}><Plus aria-hidden /></IconButton>
         </Card>
         <Link href={upcoming ? `/routines/edit?id=${upcoming.routine.id}` : '/workout'} className="min-w-0 glass rounded-[28px] p-4">
-          <h2 className="text-sm text-muted">Next up</h2>
+          <h2 className="text-sm text-muted">{t('Next up')}</h2>
           {upcoming ? (
             <>
               <span className="headline mt-1.5 line-clamp-2 text-3xl break-words">{upcoming.routine.name}</span>
-              <span className="mt-1 block text-sm text-muted">{upcoming.offset === 0 ? 'Today' : upcoming.offset === 1 ? 'Tomorrow' : formatDate(upcoming.time)}</span>
+              <span className="mt-1 block text-sm text-muted">{upcoming.offset === 0 ? t('Today') : upcoming.offset === 1 ? t('Tomorrow') : formatDate(upcoming.time)}</span>
             </>
           ) : (
-            <span className="mt-3 block text-sm text-muted">{today ? 'After today, nothing is planned yet.' : 'Give a routine training days to plan your week.'}</span>
+            <span className="mt-3 block text-sm text-muted">{today ? t('After today, nothing is planned yet.') : t('Give a routine training days to plan your week.')}</span>
           )}
         </Link>
       </div>
       <WeekBars week={week} now={now} unit={unit} />
 
-      <SectionTitle>Latest workout</SectionTitle>
+      <SectionTitle>{t('Latest workout')}</SectionTitle>
       {latest ? (
         <Link href={`/history/session?id=${latest.id}`} className="glass flex items-center gap-3 rounded-[28px] p-4">
           <span className="min-w-0 flex-1">
             <span className="headline block text-2xl break-words">{latest.name}</span>
             <span className="mt-1 block text-muted">
-              {formatDate(latest.startedAt)} · {formatDuration(activeMs(latest, now))} · {sessionSetCount(latest)} sets
-              {sessionVolume(latest) > 0 && ` · ${formatLoad(sessionVolume(latest), unit, 0)} ${unit}`}
+              {formatDate(latest.startedAt)} · {formatDuration(activeMs(latest, now))} · {count(sessionSetCount(latest), 'set')}
+              {sessionVolume(latest) > 0 && ` · ${withUnit(sessionVolume(latest), unit, 0)}`}
             </span>
           </span>
-          <ArrowRight aria-hidden />
+          <ArrowRight className="rtl:-scale-x-100" aria-hidden />
         </Link>
       ) : (
-        <Empty title="Your story starts here">Finish your first workout and it will show up here.</Empty>
+        <Empty title={t('Your story starts here')}>{t('Finish your first workout and it will show up here.')}</Empty>
       )}
 
-      <Sheet open={weighing} onClose={() => setWeighing(false)} title="Log body weight">
+      <Sheet open={weighing} onClose={() => setWeighing(false)} title={t('Log body weight')}>
         <BodyWeightForm onSaved={() => setWeighing(false)} />
       </Sheet>
     </>
@@ -140,20 +140,20 @@ function WeekBars({ week, now, unit }: { week: Session[]; now: number; unit: Uni
   const days = WEEK_ORDER.map((weekday, i) => {
     const key = dayKey(addDays(monday, i));
     const done = week.filter((s) => dayKey(s.startedAt) === key);
-    return { name: WEEKDAYS[weekday]!, today: key === dayKey(now), trained: done.length > 0, kg: done.reduce((sum, s) => sum + sessionVolume(s), 0) };
+    return { name: weekdayName(weekday), letter: weekdayLetter(weekday), today: key === dayKey(now), trained: done.length > 0, kg: done.reduce((sum, s) => sum + sessionVolume(s), 0) };
   });
   const most = Math.max(...days.map((d) => d.kg), 1);
   return (
     <section className="glass mt-3 flex min-w-0 flex-col rounded-[28px] p-4">
-      <h2 className="text-sm text-muted">Volume per day</h2>
+      <h2 className="text-sm text-muted">{t('Volume per day')}</h2>
       <ol className="mt-3 flex flex-1 justify-between gap-1">
         {days.map((d) => (
           <li key={d.name} className="flex max-w-9 min-w-0 flex-1 flex-col items-center gap-1.5">
             <span className="relative min-h-16 w-full flex-1 overflow-hidden rounded-md bg-raised">
               {d.trained && <span className="absolute inset-x-0 bottom-0 rounded-md bg-data" style={{ height: `${Math.max(12, (d.kg / most) * 100)}%` }} />}
             </span>
-            <span aria-hidden className={cx('text-xs', d.today ? 'font-bold text-text' : 'text-muted')}>{d.name[0]}</span>
-            <span className="sr-only">{d.name}: {d.trained ? `trained, ${formatLoad(d.kg, unit, 0)} ${unit}` : 'no workout'}</span>
+            <span aria-hidden className={cx('text-xs', d.today ? 'font-bold text-text' : 'text-muted')}>{d.letter}</span>
+            <span className="sr-only">{d.name}: {d.trained ? t('trained, {weight}', { weight: withUnit(d.kg, unit, 0) }) : t('no workout')}</span>
           </li>
         ))}
       </ol>

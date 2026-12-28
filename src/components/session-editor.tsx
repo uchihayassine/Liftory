@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Check, Info, MoreVertical, Plus, Replace, Timer, Tr
 import Link from 'next/link';
 import { DropdownMenu } from 'radix-ui';
 import { useState, type ReactNode } from 'react';
+import { t } from '@/i18n';
 import { unlockAudio } from '@/lib/alerts';
 import { matchPreviousSets, previousExercise, suggestedValues } from '@/lib/calc';
 import { blankSet, moveItem, toSessionExercise, type Mutate } from '@/lib/db';
@@ -27,7 +28,7 @@ export function SessionEditor({ session, mutate, live }: { session: Session; mut
   return (
     <div className="grid gap-4">
       {session.exercises.length === 0 && (
-        <Empty title="No exercises yet">Add the first one to start logging.</Empty>
+        <Empty title={t('No exercises yet')}>{t('Add the first one to start logging.')}</Empty>
       )}
       {session.exercises.map((e, i) => (
         <ExerciseCard
@@ -41,22 +42,22 @@ export function SessionEditor({ session, mutate, live }: { session: Session; mut
           onReplace={() => setReplacing(e)}
         />
       ))}
-      <Button onClick={() => setAdding(true)}><Plus aria-hidden />Add exercise</Button>
+      <Button onClick={() => setAdding(true)}><Plus aria-hidden />{t('Add exercise')}</Button>
       <Card>
-        <label className="mb-1.5 block font-semibold" htmlFor="session-notes">Workout notes</label>
-        <LiveText multiline aria-label="Workout notes" placeholder="How did it feel?" value={session.notes} onSave={(notes) => save(mutate((s) => { s.notes = notes; }))} />
+        <label className="mb-1.5 block font-semibold" htmlFor="session-notes">{t('Workout notes')}</label>
+        <LiveText multiline aria-label={t('Workout notes')} placeholder={t('How did it feel?')} value={session.notes} onSave={(notes) => save(mutate((s) => { s.notes = notes; }))} />
       </Card>
 
       <ExercisePicker
         open={adding}
         onClose={() => setAdding(false)}
-        title="Add exercises"
+        title={t('Add exercises')}
         onPick={(list) => save(mutate((s) => { s.exercises.push(...list.map((e) => toSessionExercise(e))); }))}
       />
       <ExercisePicker
         open={!!replacing}
         onClose={() => setReplacing(null)}
-        title="Replace exercise"
+        title={t('Replace exercise')}
         single
         onPick={async ([picked]) => {
           const old = replacing;
@@ -71,7 +72,7 @@ export function SessionEditor({ session, mutate, live }: { session: Session; mut
               sets: old.sets.map((x) => blankSet({ type: x.type })),
             };
           }));
-          toast(`Replaced ${old.name}`, () => mutate((s) => {
+          toast(t('Replaced {name}', { name: old.name }), () => mutate((s) => {
             const at = s.exercises.findIndex((e) => e.id === old.id);
             if (at >= 0) s.exercises[at] = old;
           }));
@@ -119,8 +120,8 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
       const blank = suggestedValues(x.sets, matchPreviousSets(x.sets, previous))[i]!;
       const loadKg = set.loadKg ?? blank.loadKg;
       const reps = set.reps ?? blank.reps;
-      if (loadKg === null && x.kind !== 'bodyweight') problem = 'Enter a weight first';
-      else if (reps === null) problem = 'Enter the reps first';
+      if (loadKg === null && x.kind !== 'bodyweight') problem = t('Enter a weight first');
+      else if (reps === null) problem = t('Enter the reps first');
       if (problem) return;
       Object.assign(set, { loadKg, reps, done: true });
       if (live && settings.autoRest) {
@@ -134,7 +135,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
     const index = e.sets.indexOf(set);
     setOpenSet(null);
     void change((x) => { x.sets = x.sets.filter((y) => y.id !== set.id); });
-    toast('Set removed', () => change((x) => { x.sets.splice(index, 0, set); }));
+    toast(t('Set removed'), () => change((x) => { x.sets.splice(index, 0, set); }));
   }
 
   const selected = e.sets.find((s) => s.id === openSet);
@@ -145,22 +146,22 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
         <div className="min-w-0 flex-1">
           <h2 className="headline text-2xl">{e.name}</h2>
           <p className="mt-0.5 text-sm text-muted">
-            {e.target ? `${e.target.repMin}–${e.target.repMax} reps · ` : ''}Rest {rest} s
-            {e.perHand && ' · Weight per hand'}
+            {e.target ? `${t('{range} reps', { range: `${e.target.repMin}–${e.target.repMax}` })} · ` : ''}{t('Rest {n} s', { n: rest })}
+            {e.perHand && ` · ${t('Weight per hand')}`}
           </p>
         </div>
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger aria-label={`Options for ${e.name}`} className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-raised">
+          <DropdownMenu.Trigger aria-label={t('Options for {name}', { name: e.name })} className="-mt-1 -me-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-raised">
             <MoreVertical aria-hidden />
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" className="z-50 min-w-52 rounded-2xl border border-line bg-panel p-1.5 text-text shadow-xl">
-              <MenuItem icon={<Replace />} onSelect={onReplace}>Replace</MenuItem>
-              <MenuItem icon={<Timer />} onSelect={() => setRestOpen(true)}>Rest time</MenuItem>
-              <MenuItem icon={<ArrowUp />} disabled={isFirst} onSelect={() => change((_, s) => moveItem(s.exercises, e.id, -1))}>Move up</MenuItem>
-              <MenuItem icon={<ArrowDown />} disabled={isLast} onSelect={() => change((_, s) => moveItem(s.exercises, e.id, 1))}>Move down</MenuItem>
+              <MenuItem icon={<Replace />} onSelect={onReplace}>{t('Replace')}</MenuItem>
+              <MenuItem icon={<Timer />} onSelect={() => setRestOpen(true)}>{t('Rest time')}</MenuItem>
+              <MenuItem icon={<ArrowUp />} disabled={isFirst} onSelect={() => change((_, s) => moveItem(s.exercises, e.id, -1))}>{t('Move up')}</MenuItem>
+              <MenuItem icon={<ArrowDown />} disabled={isLast} onSelect={() => change((_, s) => moveItem(s.exercises, e.id, 1))}>{t('Move down')}</MenuItem>
               <DropdownMenu.Item asChild>
-                <Link href={`/exercises/detail?id=${e.exerciseId}`} className={menuItemClass}><Info aria-hidden />How to do it</Link>
+                <Link href={`/exercises/detail?id=${e.exerciseId}`} className={menuItemClass}><Info aria-hidden />{t('How to do it')}</Link>
               </DropdownMenu.Item>
               <MenuItem
                 icon={<Trash2 />}
@@ -171,10 +172,10 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                     index = s.exercises.findIndex((x) => x.id === e.id);
                     s.exercises.splice(index, 1);
                   });
-                  toast(`Removed ${e.name}`, () => mutate((s) => { s.exercises.splice(index, 0, e); }));
+                  toast(t('Removed {name}', { name: e.name }), () => mutate((s) => { s.exercises.splice(index, 0, e); }));
                 }}
               >
-                Remove
+                {t('Remove')}
               </MenuItem>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
@@ -184,11 +185,11 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
       <table className="mt-3 w-full table-fixed border-separate border-spacing-x-1 border-spacing-y-1 text-center">
         <thead className="text-xs text-muted">
           <tr>
-            <th className="w-10 font-semibold">Set</th>
-            <th className="font-semibold">Last time</th>
+            <th className="w-10 font-semibold">{t('Set')}</th>
+            <th className="font-semibold">{t('Last time')}</th>
             <th className="w-[25%] font-semibold">{loadHeading(e, unit)}</th>
-            <th className="w-[18%] font-semibold">Reps</th>
-            <th className="w-12"><span className="sr-only">Done</span></th>
+            <th className="w-[18%] font-semibold">{t('Reps')}</th>
+            <th className="w-12"><span className="sr-only">{t('Done')}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -197,7 +198,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
               <td>
                 <button
                   type="button"
-                  aria-label={`Set ${i + 1} options, ${SET_TYPE_LABEL[s.type]}`}
+                  aria-label={t('Set {n} options, {type}', { n: i + 1, type: t(SET_TYPE_LABEL[s.type]) })}
                   onClick={() => setOpenSet(s.id)}
                   className="headline min-h-12 w-full rounded-2xl bg-raised text-lg"
                 >
@@ -210,7 +211,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
               </td>
               <td>
                 <LiveInput
-                  aria-label={`Set ${i + 1} weight in ${unit}`}
+                  aria-label={t('Set {n} weight in {unit}', { n: i + 1, unit })}
                   inputMode="decimal"
                   value={s.loadKg}
                   format={(kg) => loadInputText(kg, unit)}
@@ -226,7 +227,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
               </td>
               <td>
                 <LiveInput
-                  aria-label={`Set ${i + 1} reps`}
+                  aria-label={t('Set {n} reps', { n: i + 1 })}
                   inputMode="numeric"
                   value={s.reps}
                   format={String}
@@ -242,7 +243,7 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
                   type="button"
                   role="checkbox"
                   aria-checked={s.done}
-                  aria-label={`Set ${i + 1} done`}
+                  aria-label={t('Set {n} done', { n: i + 1 })}
                   onClick={() => toggle(s.id)}
                   className={cx('grid h-12 w-full place-items-center rounded-2xl border-2', s.done ? 'border-transparent bg-brand text-ink' : 'border-field text-muted')}
                 >
@@ -255,44 +256,44 @@ function ExerciseCard({ exercise: e, previous, mutate, live, isFirst, isLast, on
       </table>
 
       <Button look="ghost" className="w-full" onClick={() => change((x) => { x.sets.push(blankSet()); })}>
-        <Plus className="size-5" aria-hidden />Add set
+        <Plus className="size-5" aria-hidden />{t('Add set')}
       </Button>
       <LiveText
-        aria-label={`Notes for ${e.name}`}
-        placeholder="Add a note"
+        aria-label={t('Notes for {name}', { name: e.name })}
+        placeholder={t('Add a note')}
         value={e.notes}
         onSave={(notes) => change((x) => { x.notes = notes; })}
         className="border-transparent! bg-transparent!"
       />
 
-      <Sheet open={!!selected} onClose={() => setOpenSet(null)} title={selected ? `Set ${e.sets.indexOf(selected) + 1}` : ''}>
+      <Sheet open={!!selected} onClose={() => setOpenSet(null)} title={selected ? t('Set {n}', { n: e.sets.indexOf(selected) + 1 }) : ''}>
         {selected && (
           <div className="grid gap-5">
             <Choice
-              label="Type"
+              label={t('Type')}
               value={selected.type}
-              options={SET_TYPES.map((value) => ({ value, label: SET_TYPE_LABEL[value] }))}
+              options={SET_TYPES.map((value) => ({ value, label: t(SET_TYPE_LABEL[value]) }))}
               onChange={(type) => changeSet(selected.id, (x) => { x.type = type; })}
             />
             <Choice
-              label="Effort (RPE, 10 = nothing left)"
+              label={t('Effort (RPE, 10 = nothing left)')}
               value={selected.rpe ?? 0}
-              options={[{ value: 0, label: 'None' }, ...[6, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => ({ value: v, label: String(v) }))]}
+              options={[{ value: 0, label: t('None') }, ...[6, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => ({ value: v, label: String(v) }))]}
               onChange={(v) => changeSet(selected.id, (x) => { x.rpe = v || null; })}
             />
             <div className="grid grid-cols-2 gap-2">
-              <Button disabled={e.sets[0] === selected} onClick={() => change((x) => moveItem(x.sets, selected.id, -1))}><ArrowUp aria-hidden />Move up</Button>
-              <Button disabled={e.sets.at(-1) === selected} onClick={() => change((x) => moveItem(x.sets, selected.id, 1))}><ArrowDown aria-hidden />Move down</Button>
+              <Button disabled={e.sets[0] === selected} onClick={() => change((x) => moveItem(x.sets, selected.id, -1))}><ArrowUp aria-hidden />{t('Move up')}</Button>
+              <Button disabled={e.sets.at(-1) === selected} onClick={() => change((x) => moveItem(x.sets, selected.id, 1))}><ArrowDown aria-hidden />{t('Move down')}</Button>
             </div>
-            <Button look="danger" onClick={() => removeSet(selected)}><Trash2 aria-hidden />Remove set</Button>
+            <Button look="danger" onClick={() => removeSet(selected)}><Trash2 aria-hidden />{t('Remove set')}</Button>
           </div>
         )}
       </Sheet>
-      <Sheet open={restOpen} onClose={() => setRestOpen(false)} title="Rest time">
+      <Sheet open={restOpen} onClose={() => setRestOpen(false)} title={t('Rest time')}>
         <Choice
-          label={`After each set of ${e.name}`}
+          label={t('After each set of {name}', { name: e.name })}
           value={rest}
-          options={REST_OPTIONS.map((value) => ({ value, label: `${value} s` }))}
+          options={REST_OPTIONS.map((value) => ({ value, label: t('{n} s', { n: value }) }))}
           onChange={(restSec) => { void change((x) => { x.restSec = restSec; }); setRestOpen(false); }}
         />
       </Sheet>

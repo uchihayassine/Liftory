@@ -6,13 +6,14 @@ import { BodyWeightForm } from '@/components/body-weight-form';
 import { StrengthChart } from '@/components/strength-chart';
 import { TrendChart } from '@/components/trend-chart';
 import { Button, Card, Empty, Field, IconButton, inputClass, PageHeader, SectionTitle, Sheet } from '@/components/ui';
+import { t } from '@/i18n';
 import { countedSets } from '@/lib/calc';
 import { dayKeyToTime, formatDate } from '@/lib/dates';
 import { db } from '@/lib/db';
 import { useAppData } from '@/lib/hooks';
 import { save, toast } from '@/lib/notify';
 import type { SessionExercise } from '@/lib/types';
-import { formatLoad, fromKg } from '@/lib/units';
+import { fromKg, withUnit } from '@/lib/units';
 
 export default function ProgressPage() {
   const { sessions, bodyWeights, settings: { unit } } = useAppData();
@@ -26,11 +27,11 @@ export default function ProgressPage() {
 
   return (
     <>
-      <PageHeader title="Progress" />
-      <SectionTitle>Strength</SectionTitle>
+      <PageHeader title={t('Progress')} />
+      <SectionTitle>{t('Strength')}</SectionTitle>
       {exercise ? (
         <Card className="grid gap-4">
-          <Field label="Exercise">
+          <Field label={t('Exercise')}>
             <select value={exercise.exerciseId} onChange={(e) => setPicked(e.target.value)} className={inputClass}>
               {[...trained.values()].map((e) => <option key={e.exerciseId} value={e.exerciseId}>{e.name}</option>)}
             </select>
@@ -38,33 +39,33 @@ export default function ProgressPage() {
           <StrengthChart exerciseId={exercise.exerciseId} kind={exercise.kind} perHand={exercise.perHand} />
         </Card>
       ) : (
-        <Empty title="No strength data yet">Finish a workout to see how your lifts change.</Empty>
+        <Empty title={t('No strength data yet')}>{t('Finish a workout to see how your lifts change.')}</Empty>
       )}
 
       <div id="body-weight" className="scroll-mt-4">
-        <SectionTitle action={<Button onClick={() => setWeighing(true)}>Log weight</Button>}>Body weight</SectionTitle>
+        <SectionTitle action={<Button onClick={() => setWeighing(true)}>{t('Log weight')}</Button>}>{t('Body weight')}</SectionTitle>
       </div>
       {bodyWeights.length ? (
         <Card>
-          <TrendChart title="Body weight" unit={unit} points={bodyWeights.map((w) => ({ time: dayKeyToTime(w.id), value: fromKg(w.kg, unit) }))} />
-          <h3 className="mt-4 font-bold">Latest entries</h3>
+          <TrendChart title={t('Body weight')} unit={unit} points={bodyWeights.map((w) => ({ time: dayKeyToTime(w.id), value: fromKg(w.kg, unit) }))} />
+          <h3 className="mt-4 font-bold">{t('Latest entries')}</h3>
           <ul>
             {bodyWeights.slice(-5).reverse().map((w) => (
               <li key={w.id} className="flex items-center border-b border-line last:border-0">
                 <span className="flex-1 text-muted">{formatDate(dayKeyToTime(w.id))}</span>
-                <span className="font-bold tabular-nums">{formatLoad(w.kg, unit, 1)} {unit}</span>
-                <IconButton label={`Delete entry of ${formatDate(dayKeyToTime(w.id))}`} onClick={async () => {
+                <span className="font-bold tabular-nums">{withUnit(w.kg, unit, 1)}</span>
+                <IconButton label={t('Delete entry of {date}', { date: formatDate(dayKeyToTime(w.id)) })} onClick={async () => {
                   await save(db.bodyWeights.delete(w.id));
-                  toast('Entry deleted', () => db.bodyWeights.put(w));
+                  toast(t('Entry deleted'), () => db.bodyWeights.put(w));
                 }}><Trash2 className="size-5" aria-hidden /></IconButton>
               </li>
             ))}
           </ul>
         </Card>
       ) : (
-        <Empty title="No body weight yet">Log it now and then to see the trend.</Empty>
+        <Empty title={t('No body weight yet')}>{t('Log it now and then to see the trend.')}</Empty>
       )}
-      <Sheet open={weighing} onClose={() => setWeighing(false)} title="Log body weight">
+      <Sheet open={weighing} onClose={() => setWeighing(false)} title={t('Log body weight')}>
         <BodyWeightForm onSaved={() => setWeighing(false)} />
       </Sheet>
     </>

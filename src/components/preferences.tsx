@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useRef, useState } from 'react';
+import { count, setLanguage, t, useLanguage } from '@/i18n';
 import { restoreBackup, BackupError, parseBackup } from '@/lib/backup';
 import { dayKey } from '@/lib/dates';
 import { db } from '@/lib/db';
@@ -17,20 +18,30 @@ export function ThemeChoice() {
   const { theme = 'dark', setTheme } = useTheme();
   return (
     <Choice
-      label="Theme"
+      label={t('Theme')}
       value={theme}
       onChange={setTheme}
-      options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'System' }]}
+      options={[{ value: 'dark', label: t('Dark') }, { value: 'light', label: t('Light') }, { value: 'system', label: t('System') }]}
     />
   );
 }
 
+/** Each language is written in itself, so it can be found from the other one. */
+export const LanguageChoice = () => (
+  <Choice
+    label={t('Language')}
+    value={useLanguage()}
+    onChange={setLanguage}
+    options={[{ value: 'en', label: 'English' }, { value: 'tn', label: 'تونسي' }]}
+  />
+);
+
 export const UnitChoice = ({ value, onChange }: { value: Unit; onChange: (unit: Unit) => void }) => (
-  <Choice label="Weight unit" value={value} onChange={onChange} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
+  <Choice label={t('Weight unit')} value={value} onChange={onChange} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} />
 );
 
 export const TargetChoice = ({ value, onChange }: { value: number; onChange: (target: number) => void }) => (
-  <Choice label="Workouts per week" value={value} onChange={onChange} options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) }))} />
+  <Choice label={t('Workouts per week')} value={value} onChange={onChange} options={[1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: n, label: String(n) }))} />
 );
 
 /** Saves a body weight for a day, replacing an earlier one from the same day. */
@@ -58,7 +69,7 @@ export function PhotoManager() {
           setBusy(true);
           const failed = await save(addPhotos(files));
           setBusy(false);
-          if (failed?.length) toast(`Could not read ${failed.join(', ')}. Try a JPEG or PNG.`);
+          if (failed?.length) toast(t('Could not read {files}. Try a JPEG or PNG.', { files: failed.join(', ') }));
         }}
       />
       {photos.length > 0 && (
@@ -66,11 +77,11 @@ export function PhotoManager() {
           {photos.map((p, i) => (
             <li key={p.id} className="flex gap-3 rounded-2xl bg-raised p-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob */}
-              <img src={p.url} alt={`Gym photo ${i + 1}`} className="h-28 w-20 shrink-0 rounded-xl object-cover" style={{ objectPosition: `${p.x}% ${p.y}%` }} />
+              <img src={p.url} alt={t('Gym photo {n}', { n: i + 1 })} className="h-28 w-20 shrink-0 rounded-xl object-cover" style={{ objectPosition: `${p.x}% ${p.y}%` }} />
               <div className="min-w-0 flex-1">
                 {(['x', 'y'] as const).map((axis) => (
                   <label key={axis} className="flex min-h-9 items-center gap-2 text-sm">
-                    <span className="w-16 shrink-0">{axis === 'x' ? 'Sideways' : 'Up/down'}</span>
+                    <span className="w-16 shrink-0">{axis === 'x' ? t('Sideways') : t('Up/down')}</span>
                     <input
                       type="range"
                       min={0}
@@ -82,14 +93,14 @@ export function PhotoManager() {
                   </label>
                 ))}
                 <div className="flex justify-end">
-                  <IconButton label={`Move photo ${i + 1} earlier`} disabled={i === 0} onClick={() => save(swapPhotos(p.id, photos[i - 1]!.id))}><ArrowLeft aria-hidden /></IconButton>
-                  <IconButton label={`Move photo ${i + 1} later`} disabled={i === photos.length - 1} onClick={() => save(swapPhotos(p.id, photos[i + 1]!.id))}><ArrowRight aria-hidden /></IconButton>
+                  <IconButton label={t('Move photo {n} earlier', { n: i + 1 })} disabled={i === 0} onClick={() => save(swapPhotos(p.id, photos[i - 1]!.id))}><ArrowLeft className="rtl:-scale-x-100" aria-hidden /></IconButton>
+                  <IconButton label={t('Move photo {n} later', { n: i + 1 })} disabled={i === photos.length - 1} onClick={() => save(swapPhotos(p.id, photos[i + 1]!.id))}><ArrowRight className="rtl:-scale-x-100" aria-hidden /></IconButton>
                   <IconButton
-                    label={`Remove photo ${i + 1}`}
+                    label={t('Remove photo {n}', { n: i + 1 })}
                     onClick={async () => {
                       const row = await db.photos.get(p.id);
                       await save(db.photos.delete(p.id));
-                      if (row) toast('Photo removed', () => db.photos.put(row));
+                      if (row) toast(t('Photo removed'), () => db.photos.put(row));
                     }}
                   >
                     <Trash2 aria-hidden />
@@ -101,9 +112,9 @@ export function PhotoManager() {
         </ul>
       )}
       <Button className="w-full" disabled={busy} onClick={() => input.current?.click()}>
-        <ImagePlus aria-hidden />{busy ? 'Adding…' : 'Add gym photos'}
+        <ImagePlus aria-hidden />{busy ? t('Adding…') : t('Add gym photos')}
       </Button>
-      <p className="mt-2 text-sm text-muted">Photos stay on this device. Nothing is uploaded.</p>
+      <p className="mt-2 text-sm text-muted">{t('Photos stay on this device. Nothing is uploaded.')}</p>
     </div>
   );
 }
@@ -126,13 +137,15 @@ export function RestoreButton({ look }: { look?: 'plain' | 'glass' }) {
           setError('');
           try {
             const n = await save(restoreBackup(parseBackup(await file.text())));
-            if (n) toast(`Restored ${n.workouts} workouts, ${n.routines} routines and ${n.bodyWeights} body weights`);
+            if (n) toast(t('Restored {workouts}, {routines} and {weights}', {
+                workouts: count(n.workouts, 'workout'), routines: count(n.routines, 'routine'), weights: count(n.bodyWeights, 'body weight'),
+              }));
           } catch (problem) {
-            setError(problem instanceof BackupError ? problem.message : 'This file could not be read.');
+            setError(problem instanceof BackupError ? problem.message : t('This file could not be read.'));
           }
         }}
       />
-      <Button look={look} className="w-full" onClick={() => input.current?.click()}>Restore from a backup</Button>
+      <Button look={look} className="w-full" onClick={() => input.current?.click()}>{t('Restore from a backup')}</Button>
       <p role="alert" className="mt-2 text-danger empty:hidden">{error}</p>
     </div>
   );

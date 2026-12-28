@@ -4,6 +4,8 @@ import { ChevronLeft, X } from 'lucide-react';
 import Link from 'next/link';
 import { Dialog, Switch as RadixSwitch } from 'radix-ui';
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { t } from '@/i18n';
+import { latinDigits } from '@/lib/units';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -14,6 +16,10 @@ const BUTTON = {
   danger: 'border border-danger text-danger',
   ghost: 'text-accent',
 };
+/** Text with **strong** parts. */
+export const rich = (text: string) =>
+  text.split('**').map((part, i) => (i % 2 ? <strong key={i} className="text-text">{part}</strong> : part));
+
 type ButtonLook = { look?: keyof typeof BUTTON };
 const buttonClass = (look: keyof typeof BUTTON, className?: string) =>
   cx(
@@ -47,8 +53,8 @@ export function PageHeader({ title, back, children }: { title: string; back?: st
   return (
     <header className="mb-5 flex min-h-11 items-center gap-2">
       {back && (
-        <Link href={back} aria-label="Back" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-raised">
-          <ChevronLeft aria-hidden />
+        <Link href={back} aria-label={t('Go back')} className="-ms-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-raised">
+          <ChevronLeft className="rtl:-scale-x-100" aria-hidden />
         </Link>
       )}
       <h1 className="headline min-w-0 flex-1 text-4xl break-words">{title}</h1>
@@ -103,7 +109,7 @@ export function Switch({ label, hint, checked, onChange }: {
         onCheckedChange={onChange}
         className="h-8 w-14 shrink-0 rounded-full border-2 border-field bg-raised data-[state=checked]:border-transparent data-[state=checked]:bg-brand"
       >
-        <RadixSwitch.Thumb className="block size-6 translate-x-0.5 rounded-full bg-text transition-transform data-[state=checked]:translate-x-6.5 data-[state=checked]:bg-ink" />
+        <RadixSwitch.Thumb className="block size-6 translate-x-0.5 rounded-full bg-text transition-transform rtl:-translate-x-0.5 data-[state=checked]:translate-x-6.5 rtl:data-[state=checked]:-translate-x-6.5 data-[state=checked]:bg-ink" />
       </RadixSwitch.Root>
     </label>
   );
@@ -153,7 +159,7 @@ export function Sheet({ open, onClose, title, children, tall }: {
           <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
             <Dialog.Title className="headline text-2xl">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <IconButton label="Close"><X aria-hidden /></IconButton>
+              <IconButton label={t('Close')}><X aria-hidden /></IconButton>
             </Dialog.Close>
           </div>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-1 pb-5">{children}</div>
@@ -183,7 +189,7 @@ export function ConfirmSheet({ open, onClose, title, body, action, danger, onCon
         >
           {action}
         </Button>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{t('Cancel')}</Button>
       </div>
     </Sheet>
   );
@@ -230,7 +236,7 @@ export function LiveInput<T>({ value, format, parse, onSave, allowEmpty, classNa
 }
 
 export const parseWhole = (min: number, max: number) => (text: string) => {
-  const value = /^\d{1,4}$/.test(text.trim()) ? Number(text) : NaN;
+  const value = /^\d{1,4}$/.test(latinDigits(text).trim()) ? Number(latinDigits(text)) : NaN;
   return value >= min && value <= max ? value : null;
 };
 

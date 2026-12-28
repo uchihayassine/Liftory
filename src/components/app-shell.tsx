@@ -1,10 +1,12 @@
 'use client';
 
-import { CalendarDays, Dumbbell, House, Play, TrendingUp, TriangleAlert, UserRound } from 'lucide-react';
+import { CalendarDays, Dumbbell, House, Play, TrendingUp, TriangleAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { ThemeProvider } from 'next-themes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { Direction } from 'radix-ui';
+import { Fragment, Suspense, useEffect, type ReactNode } from 'react';
+import { direction, loadLanguage, t, useLanguage, type Text } from '@/i18n';
 import { AppDataContext, useActive, useLoadAppData } from '@/lib/hooks';
 import { dismissToast, save, useNotices } from '@/lib/notify';
 import { LogoMark, Wordmark } from './logo';
@@ -13,7 +15,7 @@ import { StartWorkoutProvider } from './start-workout';
 import { cx } from './ui';
 import { Welcome } from './welcome';
 
-const NAV = [
+const NAV: { href: string; label: Text; icon: LucideIcon }[] = [
   { href: '/', label: 'Home', icon: House },
   { href: '/history', label: 'History', icon: CalendarDays },
   { href: '/workout', label: 'Workout', icon: Dumbbell },
@@ -22,7 +24,9 @@ const NAV = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const language = useLanguage();
   useEffect(() => {
+    loadLanguage();
     if (process.env.NODE_ENV === 'production') {
       navigator.serviceWorker?.register('/sw.js').catch((e) => console.error('Offline support is off', e));
     }
@@ -30,8 +34,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" storageKey="liftory-theme" disableTransitionOnChange>
-      <SaveFailedBanner />
-      <Loaded>{children}</Loaded>
+      <Direction.Provider dir={direction()}>
+        {/* A new language draws every screen again. Nothing is lost: all edits are already saved. */}
+        <Fragment key={language}>
+          <SaveFailedBanner />
+          <Loaded>{children}</Loaded>
+        </Fragment>
+      </Direction.Provider>
     </ThemeProvider>
   );
 }
@@ -45,7 +54,7 @@ function Loaded({ children }: { children: ReactNode }) {
 
   if (!data || active === undefined) {
     return (
-      <div className="grid min-h-dvh place-items-center" role="status" aria-label="Loading">
+      <div className="grid min-h-dvh place-items-center" role="status" aria-label={t('Loading')}>
         {backdrop}
         <LogoMark className="size-16 text-accent" />
       </div>
@@ -58,7 +67,7 @@ function Loaded({ children }: { children: ReactNode }) {
       {data.settings.onboarded ? (
         <StartWorkoutProvider>
           <Sidebar path={path} training={!!active} />
-          <main className="mx-auto max-w-3xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(11rem+env(safe-area-inset-bottom))] lg:ml-60 lg:px-10 lg:pt-8 lg:pb-28 xl:mx-auto">
+          <main className="mx-auto max-w-3xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(11rem+env(safe-area-inset-bottom))] lg:ms-60 lg:px-10 lg:pt-8 lg:pb-28 xl:mx-auto">
             <Suspense>{children}</Suspense>
           </main>
           <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto grid max-w-lg gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -80,7 +89,7 @@ function Loaded({ children }: { children: ReactNode }) {
 const isCurrent = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
 const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
-  <nav aria-label="Main" className="bottom-nav pointer-events-auto flex justify-between glass-bar rounded-full p-1.5 shadow-xl lg:hidden">
+  <nav aria-label={t('Main')} className="bottom-nav pointer-events-auto flex justify-between glass-bar rounded-full p-1.5 shadow-xl lg:hidden">
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
       const resume = href === '/workout' && training;
@@ -89,10 +98,10 @@ const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
           key={href}
           href={href}
           aria-current={current ? 'page' : undefined}
-          aria-label={resume ? 'Workout, in progress' : label}
+          aria-label={resume ? t('Workout, in progress') : t(label)}
           className={cx('grid size-13 place-items-center rounded-full', current ? 'bg-primary text-on-primary' : resume ? 'border-2 border-accent text-accent' : 'text-muted')}
         >
-          {resume ? <Play className="ml-0.5 fill-current" aria-hidden /> : <Icon aria-hidden />}
+          {resume ? <Play className="ms-0.5 fill-current" aria-hidden /> : <Icon aria-hidden />}
         </Link>
       );
     })}
@@ -100,14 +109,14 @@ const BottomNav = ({ path, training }: { path: string; training: boolean }) => (
 );
 
 const Sidebar = ({ path, training }: { path: string; training: boolean }) => (
-  <nav aria-label="Main" className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-1 glass-bar border-y-0 border-l-0 p-4 lg:flex">
+  <nav aria-label={t('Main')} className="fixed inset-y-0 start-0 hidden w-60 flex-col gap-1 glass-bar border-y-0 border-s-0 p-4 lg:flex">
     <Wordmark className="mb-6 px-3 pt-3 text-3xl text-accent" />
     {NAV.map(({ href, label, icon: Icon }) => {
       const current = isCurrent(path, href);
       return (
         <Link key={href} href={href} aria-current={current ? 'page' : undefined} className={cx('flex min-h-12 items-center gap-3 rounded-2xl px-3 font-semibold', current ? 'bg-primary text-on-primary' : 'hover:bg-raised')}>
           <Icon aria-hidden />
-          {href === '/workout' && training ? 'Resume workout' : label}
+          {href === '/workout' && training ? t('Resume workout') : t(label)}
         </Link>
       );
     })}
@@ -123,7 +132,7 @@ function ToastView() {
           <span>{toast.text}</span>
           {toast.undo && (
             <button type="button" className="min-h-11 px-2 font-bold underline" onClick={() => { dismissToast(); void save(Promise.resolve(toast.undo?.())); }}>
-              Undo
+              {t('Undo')}
             </button>
           )}
         </div>

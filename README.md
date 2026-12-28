@@ -52,6 +52,15 @@ All of these are in `src/lib/calc.ts`.
 - Weeks start on Monday.
 - A set counts for the exercise's main muscle only.
 
+## Languages
+
+English and Tunisian (Derja, right to left). The choice is made on the first screen or in Profile, and is kept on the device.
+
+- Write every text in English inside `t('…')` from `src/i18n`, and add its translation to `src/i18n/tn.ts`. A missing translation fails `npm run typecheck`.
+- Use `count(n, 'set')` for numbers of things, and `withUnit` or `isolate` for numbers with units, which would otherwise be reordered in right-to-left text.
+- Use `ms-`, `pe-`, `start-` and `text-end` rather than left and right.
+- Exercise names stay in English. Their instructions are in `src/data/how-to-tn.ts`.
+
 ## Your data
 
 Data lives only in the browser on one device. Clearing browser data or losing the device erases it. Export a backup from Profile; restoring it adds what is missing and keeps the newer version of each workout.
