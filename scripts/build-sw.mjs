@@ -20,20 +20,37 @@ const urls = files.map((f) => '/' + f.replace(/(^|\/)index\.html$/, '$1'));
 
 writeFileSync(
   path.join(OUT, 'sw.js'),
-  `const CACHE = 'liftory-${version}';
+  `const CACHE = 'liftory-app-${version}';
 const URLS = ${JSON.stringify(urls)};
 
+// Versions before 2026-12-28 named their cache like this. Their pages cannot ask for an update, and an open
+// or restored window kept them on the old version for good, so for them the update takes over by itself.
+const isOld = (key) => /^liftory-[0-9a-f]{12}$/.test(key);
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(URLS.map((u) => new Request(u, { cache: 'reload' })));
+    if ((await caches.keys()).some(isOld)) await self.skipWaiting();
+  })());
 });
 
-// A new version waits until every Liftory window is closed, so it never swaps files mid-workout.
+// Otherwise a new version waits until the page says it is a good moment (src/lib/updates.ts).
+self.addEventListener('message', (event) => {
+  if (event.data === 'take-over') event.waitUntil(self.skipWaiting());
+});
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('liftory-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('liftory-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (!keys.some(isOld)) return;
+    for (const client of await self.clients.matchAll({ type: 'window' })) {
+      // Not awaited: the reload itself waits for this event to end. Without its #part, or it would only scroll.
+      client.navigate(client.url.split('#')[0]).catch(() => {});
+    }
+  })());
 });
 
 self.addEventListener('fetch', (event) => {

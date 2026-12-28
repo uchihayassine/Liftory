@@ -9,6 +9,7 @@ import { Fragment, Suspense, useEffect, type ReactNode } from 'react';
 import { direction, loadLanguage, t, useLanguage, type Text } from '@/i18n';
 import { AppDataContext, useActive, useLoadAppData } from '@/lib/hooks';
 import { dismissToast, save, useNotices } from '@/lib/notify';
+import { startUpdates } from '@/lib/updates';
 import { LogoMark, Wordmark } from './logo';
 import { RestTimer } from './rest-timer';
 import { StartWorkoutProvider } from './start-workout';
@@ -27,9 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const language = useLanguage();
   useEffect(() => {
     loadLanguage();
-    if (process.env.NODE_ENV === 'production') {
-      navigator.serviceWorker?.register('/sw.js').catch((e) => console.error('Offline support is off', e));
-    }
+    startUpdates();
   }, []);
 
   return (

@@ -28,7 +28,7 @@ npm run build && npm run test:e2e # acceptance tests on phone and desktop sizes
 
 - **Next.js static export.** There is no server. `out/` can be hosted anywhere that offers https, which phones require for offline use.
 - **Storage.** Everything is in IndexedDB through Dexie (`src/lib/db.ts`). Every edit is saved as it is typed. The workout in progress has its own table with a single fixed key, and finishing moves it to history in one transaction, so it cannot be saved twice.
-- **Offline.** `scripts/build-sw.mjs` writes a service worker that stores the whole app on the first visit. Updates apply after all Liftory windows are closed, never mid-workout.
+- **Offline.** `scripts/build-sw.mjs` writes a service worker that stores the whole app on the first visit. A new version downloads in the background and takes over right after opening, or while Liftory is out of sight with no workout in progress (`src/lib/updates.ts`).
 - **Weights** are stored in kg at full precision and converted only on screen.
 - **Workouts copy** the exercise name and type when they are created, so editing a routine or a custom exercise never changes history.
 
