@@ -25,7 +25,7 @@ test('Tunisian: a workout survives the change, and every screen fits and is acce
   await logSet(page, 1, '62.5', '10');
   await nav(page, 'Profile');
   await page.getByRole('button', { name: 'تونسي' }).click();
-  for (const path of ['/', '/history/', '/workout/', '/progress/', '/profile/', '/exercises/', '/exercises/detail/?id=bb-bench']) {
+  for (const path of ['/', '/history/', '/workout/', '/progress/', '/profile/', '/meals/', '/exercises/', '/exercises/detail/?id=bb-bench']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

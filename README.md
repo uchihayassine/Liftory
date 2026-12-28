@@ -4,7 +4,7 @@ Every lift tells a story. A mobile-first strength training log that works offlin
 
 ## Run it
 
-Needs Node 22 or newer. There are no accounts, keys or environment variables.
+Needs Node 22 or newer. There are no accounts. Only reading meal photos needs keys, see below.
 
 ```bash
 npm install
@@ -26,7 +26,7 @@ npm run build && npm run test:e2e # acceptance tests on phone and desktop sizes
 
 ## How it works
 
-- **Next.js static export.** There is no server. `out/` can be hosted anywhere that offers https, which phones require for offline use.
+- **Next.js static export.** The app is static files. The only server part is `api/meal.ts`, which runs on Vercel. `out/` can be hosted anywhere that offers https, which phones require for offline use.
 - **Storage.** Everything is in IndexedDB through Dexie (`src/lib/db.ts`). Every edit is saved as it is typed. The workout in progress has its own table with a single fixed key, and finishing moves it to history in one transaction, so it cannot be saved twice.
 - **Offline.** `scripts/build-sw.mjs` writes a service worker that stores the whole app on the first visit. A new version downloads in the background and takes over right after opening, or while Liftory is out of sight with no workout in progress (`src/lib/updates.ts`).
 - **Weights** are stored in kg at full precision and converted only on screen.
@@ -38,6 +38,7 @@ npm run build && npm run test:e2e # acceptance tests on phone and desktop sizes
 | `src/components` | Shared interface parts |
 | `src/lib` | Calculations, storage, backup, dates, units |
 | `src/data` | Exercise library and routine templates |
+| `api/meal.ts` | Server part that has meal photos read |
 | `tests`, `e2e` | Unit tests and acceptance tests |
 
 ## Calculation rules
@@ -61,9 +62,19 @@ English and Tunisian (Derja, right to left). The choice is made on the first scr
 - Use `ms-`, `pe-`, `start-` and `text-end` rather than left and right.
 - Exercise names stay in English. Their instructions are in `src/data/how-to-tn.ts`.
 
+## Meals
+
+Meals are logged by photo or by hand, and counted per calendar day. A photo is shrunk to 1024 pixels, sent to `api/meal.ts`, and from there to Google's Gemini, which estimates the foods, grams and calories. The result can be corrected before it is saved. Neither the app nor the server part keeps the photo.
+
+1. Create a key at https://aistudio.google.com/apikey. Google's terms require a paid key for users in the EEA, Switzerland and the UK; with a free key, Google may use the photos to improve its products.
+2. In the Vercel project, set `GEMINI_API_KEY` to the key and `MEAL_CODE` to a code of at least 12 characters, then redeploy. Never commit either.
+3. The app asks for the code with the first photo on each device. It keeps strangers from using the key, and is left out of backups.
+
+Set a monthly spend cap in Google AI Studio as well. `npm run dev` and `npm start` do not run the server part, so there only typing works.
+
 ## Your data
 
-Data lives only in the browser on one device. Clearing browser data or losing the device erases it. Export a backup from Profile; restoring it adds what is missing and keeps the newer version of each workout.
+Data lives only in the browser on one device; only meal photos leave it, to be read. Clearing browser data or losing the device erases it. Export a backup from Profile; restoring it adds what is missing and keeps the newer version of each workout.
 
 On iPhone, open the site in Safari, tap Share, then Add to Home Screen, and use Liftory from there. The Home Screen app does not share data with Safari.
 
