@@ -354,36 +354,33 @@ export const TN = {
   'Dark': 'غامق',
   'Light': 'فاتح',
   'System': 'كيما التليفون',
-  // Strava
-  'Send your gym workouts to Strava, and see your runs and rides in Liftory.': 'ابعث حصصك متاع الجيم لـ Strava، وشوف الجري والبيسكلات متاعك في Liftory.',
-  'You choose which workouts to send. Their name, exercises, sets and weights go to Strava, and your Strava settings decide who sees them. Notes and photos stay on this device.':
-    'إنت تختار آنهي حصص تبعث. الاسم والتمارين والسيريات والأوزان يمشيو لـ Strava، وشكون يشوفهم يتبع الإعدادات متاعك في Strava. الملاحظات والتصاور يقعدو في التليفون.',
-  'Connect with Strava': 'اربط مع Strava',
-  'Connected to Strava': 'مربوط مع Strava',
-  'Your latest runs and rides are in History. Activities set to "Only You" on Strava are not shown.':
-    'آخر جري وبيسكلات متاعك تلقاهم في السجلّ. اللي حاطّهم "Only You" في Strava ما يظهروش.',
-  'Refresh': 'حيّن',
-  'Runs and rides are up to date': 'الجري والبيسكلات محيّنين',
-  'Disconnect': 'فكّ الربط',
-  'Disconnect Strava?': 'تفكّ الربط مع Strava؟',
-  'Your runs and rides disappear from Liftory. Workouts you already sent stay on Strava.': 'الجري والبيسكلات يتنحّاو من Liftory. الحصص اللي بعثتهم يقعدو في Strava.',
-  'Strava is disconnected': 'تفكّ الربط مع Strava',
-  'Send to Strava': 'ابعث لـ Strava',
-  'Sending…': 'قاعد يبعث…',
-  'Workout sent to Strava': 'الحصّة تبعثت لـ Strava',
-  'View on Strava': 'View on Strava',
+  // Runs, rides and Strava
+  'Add a run or ride': 'زيد جري ولّا بيسكلات',
+  'Get the file from Strava, then choose it here:': 'هبّط الفيشي من Strava، وبعد اختارو هنا:',
+  'Open your run or ride on the Strava website. The Strava app has no export.': 'حلّ الجري ولّا البيسكلات في سيت Strava. تطبيقة Strava ما فيهاش Export.',
+  'Press the **…** menu, then **Export GPX** or **Export Original**.': 'انزل على **…**، وبعد **Export GPX** ولّا **Export Original**.',
+  'Choose files': 'اختار الفيشيات',
+  'GPX, TCX and FIT files work, also from Garmin and other watches. They are read on this device and not uploaded.':
+    'يمشيو GPX وTCX وFIT، حتّى من Garmin والمنقالات الأخرى. يتقراو في التليفون وما يتبعثو لحتّى بلاصة.',
+  '{file} could not be read. Choose a GPX, TCX or FIT file.': 'ما نجّمناش نقراو {file}. اختار فيشي GPX ولّا TCX ولّا FIT.',
+  '{file} is not a run or a ride.': '{file} لا جري لا بيسكلات.',
+  'Added {activities}': 'تزادو {activities}',
   'Run': 'جري',
   'Ride': 'بيسكلات',
   '{distance} climbed': 'طلعت {distance}',
-  'Strava was not connected. Liftory needs both permissions on the Strava page.': 'الربط مع Strava ما صارش. Liftory يحتاج الزوز صلاحيات اللي في صفحة Strava.',
-  'Strava could not be connected. Try again.': 'ما نجّمناش نربطو مع Strava. عاود جرّب.',
-  'Strava is not set up in Liftory yet.': 'Strava مازال موش حاضر في Liftory.',
-  'You are signed out of Strava. Connect again in Profile.': 'الربط مع Strava تقصّ. عاود اربط من البروفيل.',
-  'Strava is still working on it. Try again in a minute.': 'Strava مازال يخدم عليها. عاود جرّب بعد دقيقة.',
-  'Strava has had too many requests. Try again in 15 minutes.': 'فمّا برشا طلبات على Strava. عاود جرّب بعد 15 دقيقة.',
-  'Strava did not accept this workout.': 'Strava ما قبلش الحصّة هاذي.',
-  'You are offline. Try again with a connection.': 'ما عندكش كونكسيون. عاود جرّب كي ترجع.',
-  'Strava did not answer. Try again later.': 'Strava ما جاوبش. عاود جرّب بعد.',
+  'Send to Strava': 'ابعث لـ Strava',
+  'With a file': 'بفيشي',
+  'Save the file, then choose it on Strava’s upload page:': 'سجّل الفيشي، وبعد اختارو في صفحة Strava:',
+  'Save workout file': 'سجّل فيشي الحصّة',
+  'Workout file saved': 'فيشي الحصّة تسجّل',
+  'The file could not be created.': 'ما نجّمناش نعملو الفيشي.',
+  'In the Strava app': 'في تطبيقة Strava',
+  'Copy the sets. In Strava, open or create a weight training activity, tap **Add exercises**, then **Text**, and paste.':
+    'انسخ السيريات. في Strava، حلّ ولّا اعمل نشاط Weight Training، انزل على **Add exercises**، وبعد **Text**، ولصّق.',
+  'Copy sets as text': 'انسخ السيريات',
+  'Sets copied': 'السيريات تنسخو',
+  'The sets could not be copied.': 'ما نجّمناش ننسخو السيريات.',
+  'Your notes stay on this device. Dumbbell weights are for one hand.': 'الملاحظات يقعدو في التليفون. وزن الهالتار ليد واحدة.',
 
   'Backup': 'نسخة احتياطية',
   'Your data is saved **only on this device**. Clearing browser data or losing the device erases it. Keep a backup file somewhere else.':
@@ -460,6 +457,7 @@ export const COUNTS_TN: Record<Countable, readonly [string, string]> = {
   routine: ['{n} برنامج', '{n} برامج'],
   workout: ['{n} حصّة', '{n} حصص'],
   'body weight': ['{n} وزن', '{n} أوزان'],
+  activity: ['{n} نشاط', '{n} نشاطات'],
 };
 
 /** Sunday first. */

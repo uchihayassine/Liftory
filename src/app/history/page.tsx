@@ -3,28 +3,27 @@
 import { ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ActivityCard } from '@/components/strava';
+import { ActivityCard, AddActivity } from '@/components/activities';
 import { cx, Empty, inputClass, LinkButton, PageHeader } from '@/components/ui';
 import { count, t } from '@/i18n';
 import { activeMs, sessionSetCount, sessionVolume } from '@/lib/calc';
 import { formatDate, formatDuration, formatMonth } from '@/lib/dates';
-import { useAppData, useStravaActivities } from '@/lib/hooks';
-import type { Session, StravaActivity, Unit } from '@/lib/types';
+import { useAppData } from '@/lib/hooks';
+import type { Activity, Session, Unit } from '@/lib/types';
 import { withUnit } from '@/lib/units';
 
-/** A gym workout, or a run or ride from Strava. */
-type Entry = { at: number; session: Session } | { at: number; activity: StravaActivity };
+/** A gym workout, or a run or ride. */
+type Entry = { at: number; session: Session } | { at: number; activity: Activity };
 
 const searchText = (x: Entry) => {
   const parts = 'activity' in x
-    ? [x.activity.name, t(x.activity.sport === 'run' ? 'Run' : 'Ride'), 'Strava']
+    ? [x.activity.name, t(x.activity.sport === 'run' ? 'Run' : 'Ride')]
     : [x.session.name, x.session.notes, ...x.session.exercises.flatMap((e) => [e.name, e.primary, t(e.primary), e.notes])];
   return [...parts, formatDate(x.at, true)].join(' ').toLowerCase();
 };
 
 export default function HistoryPage() {
-  const { sessions, settings: { unit } } = useAppData();
-  const activities = useStravaActivities();
+  const { sessions, activities, settings: { unit } } = useAppData();
   const [query, setQuery] = useState('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const entries: Entry[] = [
@@ -49,6 +48,7 @@ export default function HistoryPage() {
           {t('Finished workouts are kept here, with every set.')}
           <LinkButton href="/workout" look="primary" className="mt-4 w-full">{t('Start a workout')}</LinkButton>
         </Empty>
+        <div className="mt-3"><AddActivity /></div>
       </>
     );
   }
@@ -59,13 +59,14 @@ export default function HistoryPage() {
         <Search className="pointer-events-none absolute top-3.5 start-3.5 size-5 text-muted" aria-hidden />
         <input type="search" aria-label={t('Search history')} placeholder={t('Workout, exercise, muscle or month')} value={query} onChange={(e) => setQuery(e.target.value)} className={cx(inputClass, 'ps-11')} />
       </div>
+      <div className="mt-3"><AddActivity /></div>
       {!found.length && <div className="mt-4"><Empty title={t('No match')}>{t('Try another word.')}</Empty></div>}
       {[...months].map(([month, list]) => (
         <section key={month}>
           <h2 className="headline mt-7 mb-3 text-2xl">{month}</h2>
           <ul className="grid gap-3">
             {list.map((x) => (
-              <li key={'activity' in x ? `strava-${x.activity.id}` : x.session.id}>
+              <li key={'activity' in x ? x.activity.id : x.session.id}>
                 {'activity' in x ? <ActivityCard activity={x.activity} unit={unit} /> : <WorkoutCard session={x.session} unit={unit} />}
               </li>
             ))}

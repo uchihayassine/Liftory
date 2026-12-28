@@ -3,7 +3,6 @@
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { REST_OPTIONS } from '@/components/session-editor';
-import { StravaCard } from '@/components/strava';
 import { PhotoTop } from '@/components/photo-top';
 import { TopLift } from '@/components/top-lift';
 import { LanguageChoice, PhotoManager, RestoreButton, TargetChoice, ThemeChoice, UnitChoice } from '@/components/preferences';
@@ -49,8 +48,6 @@ export default function ProfilePage() {
         <TargetChoice value={s.weeklyTarget} onChange={(weeklyTarget) => set({ weeklyTarget })} />
         <ThemeChoice />
       </Card>
-
-      <StravaCard />
 
       <SectionTitle>{t('Backup')}</SectionTitle>
       <Card className="grid gap-3">

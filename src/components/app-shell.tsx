@@ -9,7 +9,6 @@ import { Fragment, Suspense, useEffect, type ReactNode } from 'react';
 import { direction, loadLanguage, t, useLanguage, type Text } from '@/i18n';
 import { AppDataContext, useActive, useLoadAppData } from '@/lib/hooks';
 import { dismissToast, save, useNotices } from '@/lib/notify';
-import { syncStrava } from '@/lib/strava';
 import { startUpdates } from '@/lib/updates';
 import { LogoMark, Wordmark } from './logo';
 import { RestTimer } from './rest-timer';
@@ -30,12 +29,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     loadLanguage();
     startUpdates();
-    const sync = () => {
-      if (!document.hidden) syncStrava().catch(console.error);
-    };
-    sync();
-    document.addEventListener('visibilitychange', sync);
-    return () => document.removeEventListener('visibilitychange', sync);
   }, []);
 
   return (

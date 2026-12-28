@@ -105,21 +105,19 @@ export interface Session {
   exercises: SessionExercise[];
   rest: RestTimer | null;
   updatedAt: number;
-  /** The Strava activity this workout became, once sent. */
-  stravaId?: string;
 }
 
-/** A run or ride from Strava. */
-export interface StravaActivity {
+/** A run or ride, added from a file. */
+export interface Activity {
   id: string;
+  /** Empty when the file has none. */
   name: string;
   sport: 'run' | 'ride';
   startedAt: number;
   movingSec: number;
   meters: number;
   climbMeters: number;
-  /** What recorded it, such as "Garmin Forerunner 255". */
-  device: string | null;
+  updatedAt: number;
 }
 
 export interface BodyWeight {
@@ -155,8 +153,6 @@ export interface Settings {
   /** Shows photos in black and white. */
   photoMono: boolean;
   lastExportAt: number | null;
-  /** The sign-in itself is in a cookie that only the server part can read. */
-  stravaConnected: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -173,5 +169,4 @@ export const DEFAULT_SETTINGS: Settings = {
   photoMotion: true,
   photoMono: false,
   lastExportAt: null,
-  stravaConnected: false,
 };
