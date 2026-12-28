@@ -6,7 +6,7 @@ import { createContext, use, useEffect, useMemo, useState, useSyncExternalStore 
 import { EXERCISES } from '@/data/exercises';
 import { newestFirst } from './calc';
 import { db, getActive, getSettings } from './db';
-import type { BodyWeight, Exercise, Photo, Routine, Session, Settings } from './types';
+import type { BodyWeight, Exercise, Photo, Routine, Session, Settings, StravaActivity } from './types';
 
 export interface AppData {
   settings: Settings;
@@ -54,6 +54,10 @@ export function useLoadAppData(): AppData | undefined {
     };
   }, [settings, sessions, routines, custom, bodyWeights, photoCount]);
 }
+
+/** Runs and rides from Strava, newest first. Empty when not connected. */
+export const useStravaActivities = (): StravaActivity[] =>
+  useLiveQuery(async () => (await db.strava.get('activities'))?.activities.sort((a, b) => b.startedAt - a.startedAt)) ?? [];
 
 /** Undefined while loading, null when no workout is in progress. */
 export const useActive = () => useLiveQuery(getActive);

@@ -2,11 +2,13 @@ import Dexie, { type Table } from 'dexie';
 import { t } from '@/i18n';
 import { DEFAULT_SETTINGS } from './types';
 import type {
-  BodyWeight, Exercise, Photo, Routine, RoutineExercise, Session, SessionExercise, Settings, WorkoutSet,
+  BodyWeight, Exercise, Photo, Routine, RoutineExercise, Session, SessionExercise, Settings, StravaActivity, WorkoutSet,
 } from './types';
 
 /** The active workout lives in its own table under one fixed key, so there can never be two. */
 type ActiveRow = { key: 'active'; session: Session };
+/** A temporary copy of runs and rides, replaced as a whole. It is not part of backups. */
+type StravaRow = { key: 'activities'; fetchedAt: number; activities: StravaActivity[] };
 
 export const db = new Dexie('liftory') as Dexie & {
   settings: Table<Settings, string>;
@@ -16,6 +18,7 @@ export const db = new Dexie('liftory') as Dexie & {
   active: Table<ActiveRow, string>;
   bodyWeights: Table<BodyWeight, string>;
   photos: Table<Photo, string>;
+  strava: Table<StravaRow, string>;
 };
 
 db.version(1).stores({
@@ -29,6 +32,7 @@ db.version(1).stores({
 });
 // Photos are in color since the Glass look. Before it, black and white was on without anyone choosing it.
 db.version(2).upgrade((tx) => tx.table('settings').toCollection().modify({ photoMono: false }));
+db.version(3).stores({ strava: 'key' });
 
 /** crypto.randomUUID is missing on plain http, for example when testing over the local network. */
 export function newId() {

@@ -26,7 +26,7 @@ const routine = z.object({
 });
 const session = z.object({
   id, name: text, routineId: id.nullable(), startedAt: time, finishedAt: time.nullable(), pausedMs: time,
-  pausedAt: time.nullable(), notes: text, updatedAt: time,
+  pausedAt: time.nullable(), notes: text, updatedAt: time, stravaId: z.string().regex(/^\d+$/).optional(),
   rest: z.object({ deadline: time, totalSec: time, pausedLeftMs: time.nullable() }).nullable(),
   exercises: z.array(z.object({
     id, exerciseId: id, name: text, primary: muscle, equipment, kind, perHand: z.boolean(),

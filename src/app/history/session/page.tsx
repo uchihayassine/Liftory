@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useStartWorkout } from '@/components/start-workout';
+import { SendToStrava } from '@/components/strava';
 import { Button, Card, ConfirmSheet, Empty, LinkButton, PageHeader, SectionTitle, Stat } from '@/components/ui';
 import { count, t } from '@/i18n';
 import { activeMs, comparableSession, sessionMuscles, sessionSetCount, sessionVolume, unweightedReps } from '@/lib/calc';
@@ -64,6 +65,7 @@ export default function SessionPage() {
         <Button look="primary" onClick={() => start(sessionFromRepeat(s))}><Repeat aria-hidden />{t('Repeat')}</Button>
         <LinkButton href={`/history/edit?id=${s.id}`}><Pencil className="size-5" aria-hidden />{t('Edit')}</LinkButton>
       </div>
+      <SendToStrava session={s} />
 
       <SectionTitle>{t('Exercises')}</SectionTitle>
       <div className="grid gap-3">

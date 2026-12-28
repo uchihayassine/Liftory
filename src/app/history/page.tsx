@@ -3,29 +3,45 @@
 import { ChevronRight, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ActivityCard } from '@/components/strava';
 import { cx, Empty, inputClass, LinkButton, PageHeader } from '@/components/ui';
 import { count, t } from '@/i18n';
 import { activeMs, sessionSetCount, sessionVolume } from '@/lib/calc';
 import { formatDate, formatDuration, formatMonth } from '@/lib/dates';
-import { useAppData } from '@/lib/hooks';
-import type { Session } from '@/lib/types';
+import { useAppData, useStravaActivities } from '@/lib/hooks';
+import type { Session, StravaActivity, Unit } from '@/lib/types';
 import { withUnit } from '@/lib/units';
+
+/** A gym workout, or a run or ride from Strava. */
+type Entry = { at: number; session: Session } | { at: number; activity: StravaActivity };
+
+const searchText = (x: Entry) => {
+  const parts = 'activity' in x
+    ? [x.activity.name, t(x.activity.sport === 'run' ? 'Run' : 'Ride'), 'Strava']
+    : [x.session.name, x.session.notes, ...x.session.exercises.flatMap((e) => [e.name, e.primary, t(e.primary), e.notes])];
+  return [...parts, formatDate(x.at, true)].join(' ').toLowerCase();
+};
 
 export default function HistoryPage() {
   const { sessions, settings: { unit } } = useAppData();
+  const activities = useStravaActivities();
   const [query, setQuery] = useState('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = sessions.filter((s) => {
-    const text = [s.name, s.notes, formatDate(s.startedAt, true), ...s.exercises.flatMap((e) => [e.name, e.primary, t(e.primary), e.notes])].join(' ').toLowerCase();
+  const entries: Entry[] = [
+    ...sessions.map((session) => ({ at: session.startedAt, session })),
+    ...activities.map((activity) => ({ at: activity.startedAt, activity })),
+  ].sort((a, b) => b.at - a.at);
+  const found = entries.filter((x) => {
+    const text = searchText(x);
     return words.every((w) => text.includes(w));
   });
-  const months = new Map<string, Session[]>();
-  for (const s of found) {
-    const month = formatMonth(s.startedAt);
-    months.set(month, [...(months.get(month) ?? []), s]);
+  const months = new Map<string, Entry[]>();
+  for (const x of found) {
+    const month = formatMonth(x.at);
+    months.set(month, [...(months.get(month) ?? []), x]);
   }
 
-  if (!sessions.length) {
+  if (!entries.length) {
     return (
       <>
         <PageHeader title={t('History')} />
@@ -48,20 +64,9 @@ export default function HistoryPage() {
         <section key={month}>
           <h2 className="headline mt-7 mb-3 text-2xl">{month}</h2>
           <ul className="grid gap-3">
-            {list.map((s) => (
-              <li key={s.id}>
-                <Link href={`/history/session?id=${s.id}`} data-testid="history-entry" className="flex items-center gap-3 glass rounded-[28px] p-4">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-muted">{formatDate(s.startedAt)}</span>
-                    <span className="headline block text-xl break-words">{s.name}</span>
-                    <span className="line-clamp-1 text-muted">{s.exercises.map((e) => e.name).join(', ')}</span>
-                    <span className="block text-sm text-muted">
-                      {formatDuration(activeMs(s, s.startedAt))} · {count(sessionSetCount(s), 'set')}
-                      {sessionVolume(s) > 0 && ` · ${withUnit(sessionVolume(s), unit, 0)}`}
-                    </span>
-                  </span>
-                  <ChevronRight className="text-muted rtl:-scale-x-100" aria-hidden />
-                </Link>
+            {list.map((x) => (
+              <li key={'activity' in x ? `strava-${x.activity.id}` : x.session.id}>
+                {'activity' in x ? <ActivityCard activity={x.activity} unit={unit} /> : <WorkoutCard session={x.session} unit={unit} />}
               </li>
             ))}
           </ul>
@@ -70,3 +75,18 @@ export default function HistoryPage() {
     </>
   );
 }
+
+const WorkoutCard = ({ session: s, unit }: { session: Session; unit: Unit }) => (
+  <Link href={`/history/session?id=${s.id}`} data-testid="history-entry" className="flex items-center gap-3 glass rounded-[28px] p-4">
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm text-muted">{formatDate(s.startedAt)}</span>
+      <span className="headline block text-xl break-words">{s.name}</span>
+      <span className="line-clamp-1 text-muted">{s.exercises.map((e) => e.name).join(', ')}</span>
+      <span className="block text-sm text-muted">
+        {formatDuration(activeMs(s, s.startedAt))} · {count(sessionSetCount(s), 'set')}
+        {sessionVolume(s) > 0 && ` · ${withUnit(sessionVolume(s), unit, 0)}`}
+      </span>
+    </span>
+    <ChevronRight className="text-muted rtl:-scale-x-100" aria-hidden />
+  </Link>
+);
