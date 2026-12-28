@@ -44,11 +44,11 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
     <div role="group" aria-label="Rest timer" className="glass-bar pointer-events-auto flex items-center gap-0.5 rounded-[34px] py-2.5 pr-2 pl-3.5 text-text shadow-xl">
       <svg viewBox="0 0 40 40" className="mr-2.5 size-11 shrink-0 -rotate-90 max-[23rem]:hidden" fill="none" strokeWidth="5" aria-hidden>
         <circle cx="20" cy="20" r="17" className="stroke-raised" />
-        <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${share} 100`} className="stroke-accent" />
+        <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${share} 100`} className="stroke-rest" />
       </svg>
       <span className="flex-1" role="timer">
         <span className="block text-xs text-muted">{paused ? 'Paused' : 'Rest'}</span>
-        <span className={cx('headline block tabular-nums', over ? 'text-xl' : 'text-4xl leading-none')} data-testid="rest-left">
+        <span className={cx('headline block text-rest tabular-nums', over ? 'text-xl' : 'text-4xl leading-none')} data-testid="rest-left">
           {over ? 'Rest over' : formatClock(Math.ceil(left / 1000) * 1000)}
         </span>
       </span>

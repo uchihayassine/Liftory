@@ -150,7 +150,7 @@ function WeekBars({ week, now, unit }: { week: Session[]; now: number; unit: Uni
         {days.map((d) => (
           <li key={d.name} className="flex max-w-9 min-w-0 flex-1 flex-col items-center gap-1.5">
             <span className="relative min-h-16 w-full flex-1 overflow-hidden rounded-md bg-raised">
-              {d.trained && <span className="absolute inset-x-0 bottom-0 rounded-md bg-accent" style={{ height: `${Math.max(12, (d.kg / most) * 100)}%` }} />}
+              {d.trained && <span className="absolute inset-x-0 bottom-0 rounded-md bg-data" style={{ height: `${Math.max(12, (d.kg / most) * 100)}%` }} />}
             </span>
             <span aria-hidden className={cx('text-xs', d.today ? 'font-bold text-text' : 'text-muted')}>{d.name[0]}</span>
             <span className="sr-only">{d.name}: {d.trained ? `trained, ${formatLoad(d.kg, unit, 0)} ${unit}` : 'no workout'}</span>

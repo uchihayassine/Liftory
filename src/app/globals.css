@@ -3,51 +3,56 @@
 
 :root {
   color-scheme: light;
-  --bg: #eaf2ef;
-  --glow-1: #8fe3c8;
-  --glow-2: #a5dbe4;
-  --glow-3: #c0eadc;
+  --bg: #eff2f4;
+  --glow-1: #b3c9ff;
+  --glow-2: #dcf291;
+  --glow-3: #ffcfa8;
   --card: #ffffff94;
   --card-top: #ffffffd9;
   --edge: #ffffff;
-  --panel: #f6faf8;
-  --raised: #0b2a2014;
+  --panel: #f8fafb;
+  --raised: #0b1a2a14;
   --well: #ffffffb3;
-  --text: #07130f;
-  --muted: #3d4a46;
-  --line: #0b2a2026;
-  --field: #5f6f69;
-  --accent: #04563f;
+  --text: #06090d;
+  --muted: #3f484e;
+  --line: #0b1a2a26;
+  --field: #616d75;
+  /* One color per job: accent for start and done, data for progress, rest for the timer. */
+  --accent: #3c5000;
+  --data: #00558a;
+  --rest: #9a3a00;
   --danger: #9c1c15;
-  --primary: #07130f;
+  --primary: #06090d;
   --on-primary: #ffffff;
 }
 .dark {
   color-scheme: dark;
-  --bg: #07100d;
-  --glow-1: #0f7d60;
-  --glow-2: #0a5662;
-  --glow-3: #0c4a3e;
+  --bg: #06090d;
+  --glow-1: #1546d8;
+  --glow-2: #2f6a00;
+  --glow-3: #a83a08;
   --card: #ffffff0d;
   --card-top: #ffffff24;
   --edge: #ffffff26;
-  --panel: #14201c;
+  --panel: #121a20;
   --raised: #ffffff1f;
   --well: #0000004d;
   --text: #ffffff;
-  --muted: #bccbc5;
+  --muted: #c3cdd2;
   --line: #ffffff26;
-  --field: #93a59e;
-  --accent: #19dba6;
+  --field: #8f9ea6;
+  --accent: #c8ff00;
+  --data: #00eaff;
+  --rest: #ff7a1a;
   --danger: #ffa79f;
-  --primary: #ffffff;
-  --on-primary: #07100d;
+  --primary: #c8ff00;
+  --on-primary: #06090d;
 }
 
 @theme inline {
   --font-sans: 'Geist Variable', system-ui, sans-serif;
-  --color-brand: #19dba6;
-  --color-ink: #07100d;
+  --color-brand: #c8ff00;
+  --color-ink: #06090d;
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-panel: var(--panel);
@@ -60,6 +65,8 @@
   --color-line: var(--line);
   --color-field: var(--field);
   --color-accent: var(--accent);
+  --color-data: var(--data);
+  --color-rest: var(--rest);
   --color-danger: var(--danger);
 }
 

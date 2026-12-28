@@ -38,7 +38,7 @@ export function TopLift() {
         </span>
       </span>
       {points.length > 1 && (
-        <svg viewBox="0 0 300 76" preserveAspectRatio="none" className="mt-3 h-19 w-full text-accent" aria-hidden>
+        <svg viewBox="0 0 300 76" preserveAspectRatio="none" className="mt-3 h-19 w-full text-data" aria-hidden>
           <defs>
             <linearGradient id="lift" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity="0.45" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient>
           </defs>

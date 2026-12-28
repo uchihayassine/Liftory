@@ -36,19 +36,16 @@ export function Welcome() {
   );
 }
 
-/** A loaded barbell made of the same glass as the cards. */
+/** A loaded barbell in the three colors of the app. */
 function GlassBarbell() {
-  const plates = [[96, 62, 40], [142, 84, 30], [178, 110, 20]] as const;
+  const plates = [[96, 62, 40, '#00eaff'], [142, 84, 30, '#c8ff00'], [178, 110, 20, '#ff7a1a']] as const;
   return (
     <svg viewBox="0 0 400 260" className="mx-auto min-h-0 w-full max-w-md flex-1 overflow-visible" aria-hidden>
-      <defs>
-        <linearGradient id="glass" x2="1" y2="1"><stop stopColor="#fff" stopOpacity="0.42" /><stop offset="1" stopColor="#fff" stopOpacity="0.08" /></linearGradient>
-      </defs>
       <rect x="-400" y="125" width="1200" height="10" rx="5" fill="#fff" opacity="0.75" />
       {[0, 1].map((side) => (
         <g key={side} transform={side ? 'translate(400 0) scale(-1 1)' : undefined}>
-          {plates.map(([x, y, width], i) => (
-            <rect key={x} x={x - 70} y={y - 40} width={width} height={260 - 2 * (y - 40)} rx="14" fill={i === 1 ? '#19dba6' : 'url(#glass)'} fillOpacity={i === 1 ? 0.85 : 1} stroke="#fff" strokeOpacity="0.4" />
+          {plates.map(([x, y, width, color]) => (
+            <rect key={x} x={x - 70} y={y - 40} width={width} height={260 - 2 * (y - 40)} rx="14" fill={color} fillOpacity="0.85" stroke="#fff" strokeOpacity="0.4" />
           ))}
         </g>
       ))}

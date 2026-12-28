@@ -42,9 +42,9 @@ export function TrendChart({ title, unit, points }: { title: string; unit: strin
               }}
             />
             <Line
-              dataKey="value" stroke="var(--accent)" strokeWidth={2} isAnimationActive={!reduced}
-              dot={points.length <= 40 ? { r: 4, fill: 'var(--accent)', stroke: 'var(--panel)', strokeWidth: 2 } : false}
-              activeDot={{ r: 6, fill: 'var(--accent)', stroke: 'var(--panel)', strokeWidth: 2 }}
+              dataKey="value" stroke="var(--data)" strokeWidth={2} isAnimationActive={!reduced}
+              dot={points.length <= 40 ? { r: 4, fill: 'var(--data)', stroke: 'var(--panel)', strokeWidth: 2 } : false}
+              activeDot={{ r: 6, fill: 'var(--data)', stroke: 'var(--panel)', strokeWidth: 2 }}
             />
           </LineChart>
         </ResponsiveContainer>
