@@ -37,7 +37,7 @@ npm run build && npm run test:e2e # acceptance tests on phone and desktop sizes
 | `src/app` | Screens |
 | `src/components` | Shared interface parts |
 | `src/lib` | Calculations, storage, backup, dates, units |
-| `src/data` | Exercise library and routine templates |
+| `src/data` | Exercise library, its names in FIT files, and routine templates |
 | `tests`, `e2e` | Unit tests and acceptance tests |
 
 ## Calculation rules
@@ -60,6 +60,15 @@ English and Tunisian (Derja, right to left). The choice is made on the first scr
 - Use `count(n, 'set')` for numbers of things, and `withUnit` or `isolate` for numbers with units, which would otherwise be reordered in right-to-left text.
 - Use `ms-`, `pe-`, `start-` and `text-end` rather than left and right.
 - Exercise names stay in English. Their instructions are in `src/data/how-to-tn.ts`.
+
+## Strava and other sports apps
+
+Strava's API needs a paid subscription, so Liftory exchanges files instead. Everything happens on the device.
+
+- **Out:** a finished workout becomes a FIT file for https://www.strava.com/upload/select (`src/lib/workout-file.ts`), or text for "Add exercises" in the Strava app. Exercises are matched to the FIT list in `src/data/fit-exercises.ts`; add new built-in exercises there too, a test checks it.
+- **In:** runs and rides are read from GPX, TCX and FIT files, also as .gz (`src/lib/activity-file.ts`). They appear in History and are part of backups, but do not count as workouts.
+
+A direct connection through the API was built first and never released. It is in commit c152a07.
 
 ## Your data
 

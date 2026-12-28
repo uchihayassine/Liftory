@@ -24,6 +24,22 @@ export function formatTotal(kg: number, unit: Unit) {
   return isolate(`${fromKg(kg, unit).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })} lb`);
 }
 
+const METERS_PER_MILE = 1609.344;
+const perUnit = (unit: Unit) => (unit === 'kg' ? 1000 : METERS_PER_MILE);
+
+/** Kilometers go with kg, miles with lb. */
+export const formatDistance = (meters: number, unit: Unit) =>
+  isolate(`${formatNumber(meters / perUnit(unit), 1)} ${unit === 'kg' ? 'km' : 'mi'}`);
+
+/** "5:12 /km" for a run, "24.6 km/h" for a ride. Null without a distance. */
+export function formatPace(sport: 'run' | 'ride', meters: number, seconds: number, unit: Unit) {
+  if (meters <= 0 || seconds <= 0) return null;
+  const distance = meters / perUnit(unit);
+  if (sport === 'ride') return isolate(`${formatNumber(distance / (seconds / 3600), 1)} ${unit === 'kg' ? 'km/h' : 'mph'}`);
+  const pace = Math.round(seconds / distance);
+  return isolate(`${Math.floor(pace / 60)}:${String(pace % 60).padStart(2, '0')} /${unit === 'kg' ? 'km' : 'mi'}`);
+}
+
 /** Text for an input field: no thousands separators. */
 export function loadInputText(kg: number | null, unit: Unit) {
   return kg === null ? '' : String(Math.round(fromKg(kg, unit) * 100) / 100);

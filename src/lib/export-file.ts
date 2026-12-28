@@ -8,6 +8,13 @@ export async function exportBackup(includePhotos: boolean) {
   const name = `liftory-backup-${dayKey(Date.now())}.json`;
   const file = new File([json], name, { type: 'application/json' });
 
+  if (!(await shareFile(file))) return false;
+  await saveSettings({ lastExportAt: Date.now() });
+  return true;
+}
+
+/** Hands a file to the person. Returns false when the share sheet was closed without saving. */
+export async function shareFile(file: File) {
   // Home Screen apps on iPhone cannot download files, but their share sheet has "Save to Files".
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
@@ -19,7 +26,6 @@ export async function exportBackup(includePhotos: boolean) {
   } else {
     download(file);
   }
-  await saveSettings({ lastExportAt: Date.now() });
   return true;
 }
 

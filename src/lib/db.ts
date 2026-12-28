@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import { t } from '@/i18n';
 import { DEFAULT_SETTINGS } from './types';
 import type {
-  BodyWeight, Exercise, Photo, Routine, RoutineExercise, Session, SessionExercise, Settings, WorkoutSet,
+  Activity, BodyWeight, Exercise, Photo, Routine, RoutineExercise, Session, SessionExercise, Settings, WorkoutSet,
 } from './types';
 
 /** The active workout lives in its own table under one fixed key, so there can never be two. */
@@ -16,6 +16,7 @@ export const db = new Dexie('liftory') as Dexie & {
   active: Table<ActiveRow, string>;
   bodyWeights: Table<BodyWeight, string>;
   photos: Table<Photo, string>;
+  activities: Table<Activity, string>;
 };
 
 db.version(1).stores({
@@ -29,6 +30,7 @@ db.version(1).stores({
 });
 // Photos are in color since the Glass look. Before it, black and white was on without anyone choosing it.
 db.version(2).upgrade((tx) => tx.table('settings').toCollection().modify({ photoMono: false }));
+db.version(3).stores({ activities: 'id, startedAt' });
 
 /** crypto.randomUUID is missing on plain http, for example when testing over the local network. */
 export function newId() {

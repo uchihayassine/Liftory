@@ -354,6 +354,34 @@ export const TN = {
   'Dark': 'غامق',
   'Light': 'فاتح',
   'System': 'كيما التليفون',
+  // Runs, rides and Strava
+  'Add a run or ride': 'زيد جري ولّا بيسكلات',
+  'Get the file from Strava, then choose it here:': 'هبّط الفيشي من Strava، وبعد اختارو هنا:',
+  'Open your run or ride on the Strava website. The Strava app has no export.': 'حلّ الجري ولّا البيسكلات في سيت Strava. تطبيقة Strava ما فيهاش Export.',
+  'Press the **…** menu, then **Export GPX** or **Export Original**.': 'انزل على **…**، وبعد **Export GPX** ولّا **Export Original**.',
+  'Choose files': 'اختار الفيشيات',
+  'GPX, TCX and FIT files work, also from Garmin and other watches. They are read on this device and not uploaded.':
+    'يمشيو GPX وTCX وFIT، حتّى من Garmin والمنقالات الأخرى. يتقراو في التليفون وما يتبعثو لحتّى بلاصة.',
+  '{file} could not be read. Choose a GPX, TCX or FIT file.': 'ما نجّمناش نقراو {file}. اختار فيشي GPX ولّا TCX ولّا FIT.',
+  '{file} is not a run or a ride.': '{file} لا جري لا بيسكلات.',
+  'Added {activities}': 'تزادو {activities}',
+  'Run': 'جري',
+  'Ride': 'بيسكلات',
+  '{distance} climbed': 'طلعت {distance}',
+  'Send to Strava': 'ابعث لـ Strava',
+  'With a file': 'بفيشي',
+  'Save the file, then choose it on Strava’s upload page:': 'سجّل الفيشي، وبعد اختارو في صفحة Strava:',
+  'Save workout file': 'سجّل فيشي الحصّة',
+  'Workout file saved': 'فيشي الحصّة تسجّل',
+  'The file could not be created.': 'ما نجّمناش نعملو الفيشي.',
+  'In the Strava app': 'في تطبيقة Strava',
+  'Copy the sets. In Strava, open or create a weight training activity, tap **Add exercises**, then **Text**, and paste.':
+    'انسخ السيريات. في Strava، حلّ ولّا اعمل نشاط Weight Training، انزل على **Add exercises**، وبعد **Text**، ولصّق.',
+  'Copy sets as text': 'انسخ السيريات',
+  'Sets copied': 'السيريات تنسخو',
+  'The sets could not be copied.': 'ما نجّمناش ننسخو السيريات.',
+  'Your notes stay on this device. Dumbbell weights are for one hand.': 'الملاحظات يقعدو في التليفون. وزن الهالتار ليد واحدة.',
+
   'Backup': 'نسخة احتياطية',
   'Your data is saved **only on this device**. Clearing browser data or losing the device erases it. Keep a backup file somewhere else.':
     'بياناتك مسجّلة **كان على التليفون هذا**. كان تفسّخ بيانات المتصفّح ولّا يضيع التليفون، يمشيو. خلّي نسخة في بلاصة أخرى.',
@@ -429,6 +457,7 @@ export const COUNTS_TN: Record<Countable, readonly [string, string]> = {
   routine: ['{n} برنامج', '{n} برامج'],
   workout: ['{n} حصّة', '{n} حصص'],
   'body weight': ['{n} وزن', '{n} أوزان'],
+  activity: ['{n} نشاط', '{n} نشاطات'],
 };
 
 /** Sunday first. */

@@ -107,6 +107,19 @@ export interface Session {
   updatedAt: number;
 }
 
+/** A run or ride, added from a file. */
+export interface Activity {
+  id: string;
+  /** Empty when the file has none. */
+  name: string;
+  sport: 'run' | 'ride';
+  startedAt: number;
+  movingSec: number;
+  meters: number;
+  climbMeters: number;
+  updatedAt: number;
+}
+
 export interface BodyWeight {
   /** Local calendar day, YYYY-MM-DD. One entry per day. */
   id: string;

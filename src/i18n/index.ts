@@ -17,6 +17,7 @@ const COUNTS_EN = {
   routine: ['{n} routine', '{n} routines'],
   workout: ['{n} workout', '{n} workouts'],
   'body weight': ['{n} body weight', '{n} body weights'],
+  activity: ['{n} activity', '{n} activities'],
 } as const;
 export type Countable = keyof typeof COUNTS_EN;
 

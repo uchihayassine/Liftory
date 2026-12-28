@@ -55,6 +55,11 @@ const backup = z.object({
   bodyWeights: z.array(z.object({
     id: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), kg: z.number().positive().max(1000), updatedAt: time,
   })),
+  // Missing from backups made before 2026-12-28.
+  activities: z.array(z.object({
+    id, name: text, sport: z.enum(['run', 'ride']), startedAt: time, movingSec: z.number().min(0), meters: z.number().min(0),
+    climbMeters: z.number().min(0), updatedAt: time,
+  })).default([]),
   photos: z.array(z.object({
     id, order: z.number(), x: z.number().min(0).max(100), y: z.number().min(0).max(100),
     data: z.string().startsWith('data:image/'),
@@ -79,9 +84,9 @@ function dataUrlToBlob(url: string) {
 export class BackupError extends Error {}
 
 export async function createBackup(includePhotos: boolean): Promise<Backup> {
-  const [prefs, customExercises, routines, sessions, active, bodyWeights, photos] = await Promise.all([
+  const [prefs, customExercises, routines, sessions, active, bodyWeights, activities, photos] = await Promise.all([
     getSettings(), db.exercises.toArray(), db.routines.toArray(), db.sessions.orderBy('startedAt').toArray(),
-    db.active.get('active'), db.bodyWeights.toArray(), includePhotos ? db.photos.toArray() : [],
+    db.active.get('active'), db.bodyWeights.toArray(), db.activities.toArray(), includePhotos ? db.photos.toArray() : [],
   ]);
   return {
     app: 'liftory',
@@ -93,6 +98,7 @@ export async function createBackup(includePhotos: boolean): Promise<Backup> {
     sessions,
     activeWorkout: active?.session ?? null,
     bodyWeights,
+    activities,
     ...(includePhotos && {
       photos: await Promise.all(photos.map(async ({ blob, ...p }) => ({ ...p, data: await blobToDataUrl(blob) }))),
     }),
@@ -141,6 +147,7 @@ export async function restoreBackup(b: Backup) {
       bodyWeights: await newer(db.bodyWeights, b.bodyWeights),
       photos: 0,
     };
+    await newer(db.activities, b.activities);
 
     const known = new Set(await db.photos.toCollection().primaryKeys());
     const added = photos.filter((p) => !known.has(p.id));

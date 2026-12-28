@@ -6,7 +6,7 @@ import { createContext, use, useEffect, useMemo, useState, useSyncExternalStore 
 import { EXERCISES } from '@/data/exercises';
 import { newestFirst } from './calc';
 import { db, getActive, getSettings } from './db';
-import type { BodyWeight, Exercise, Photo, Routine, Session, Settings } from './types';
+import type { Activity, BodyWeight, Exercise, Photo, Routine, Session, Settings } from './types';
 
 export interface AppData {
   settings: Settings;
@@ -18,6 +18,8 @@ export interface AppData {
   exercises: Exercise[];
   /** Also finds deleted custom exercises, which old workouts still refer to. */
   findExercise: (id: string) => Exercise | undefined;
+  /** Runs and rides, newest first. */
+  activities: Activity[];
   /** Oldest first. */
   bodyWeights: BodyWeight[];
 }
@@ -37,10 +39,11 @@ export function useLoadAppData(): AppData | undefined {
   const routines = useLiveQuery(async () => (await db.routines.toArray()).sort((a, b) => a.createdAt - b.createdAt));
   const custom = useLiveQuery(() => db.exercises.toArray());
   const photoCount = useLiveQuery(() => db.photos.count());
+  const activities = useLiveQuery(() => db.activities.orderBy('startedAt').reverse().toArray());
   const bodyWeights = useLiveQuery(() => db.bodyWeights.orderBy('id').toArray());
 
   return useMemo(() => {
-    if (!settings || !sessions || !routines || !custom || !bodyWeights || photoCount === undefined) return undefined;
+    if (!settings || !sessions || !routines || !custom || !bodyWeights || !activities || photoCount === undefined) return undefined;
     const all = [...EXERCISES, ...custom];
     const byId = new Map(all.map((e) => [e.id, e]));
     return {
@@ -48,11 +51,12 @@ export function useLoadAppData(): AppData | undefined {
       hasPhotos: photoCount > 0,
       sessions,
       routines,
+      activities,
       bodyWeights,
       exercises: all.filter((e) => !e.archived).sort((a, b) => a.name.localeCompare(b.name)),
       findExercise: (id: string) => byId.get(id),
     };
-  }, [settings, sessions, routines, custom, bodyWeights, photoCount]);
+  }, [settings, sessions, routines, custom, bodyWeights, activities, photoCount]);
 }
 
 /** Undefined while loading, null when no workout is in progress. */
