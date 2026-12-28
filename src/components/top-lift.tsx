@@ -2,9 +2,10 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { count, t } from '@/i18n';
 import { metricSeries } from '@/lib/calc';
 import { useAppData } from '@/lib/hooks';
-import { formatLoad } from '@/lib/units';
+import { withUnit } from '@/lib/units';
 
 /** The weighted exercise done in the most workouts, with its heaviest set over time. */
 export function TopLift() {
@@ -33,8 +34,8 @@ export function TopLift() {
       <span className="flex items-center justify-between gap-3">
         <span className="min-w-0 font-semibold">{name}</span>
         <span className="headline flex shrink-0 items-center gap-2 text-2xl">
-          {formatLoad(last.value, unit)} {unit}
-          <ArrowRight className="size-5 text-muted" aria-hidden />
+          {withUnit(last.value, unit)}
+          <ArrowRight className="size-5 text-muted rtl:-scale-x-100" aria-hidden />
         </span>
       </span>
       {points.length > 1 && (
@@ -46,7 +47,7 @@ export function TopLift() {
           <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
-      <span className="mt-1 block text-sm text-muted">Heaviest set, {points.length} {points.length === 1 ? 'workout' : 'workouts'}</span>
+      <span className="mt-1 block text-sm text-muted">{t('Heaviest set, {workouts}', { workouts: count(points.length, 'workout') })}</span>
     </Link>
   );
 }

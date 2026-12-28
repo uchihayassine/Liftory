@@ -1,3 +1,4 @@
+import { isolate } from '@/i18n';
 import type { Unit } from './types';
 
 const KG_PER_LB = 0.45359237;
@@ -14,10 +15,13 @@ export function formatLoad(kg: number, unit: Unit, maxDecimals = 2) {
   return formatNumber(fromKg(kg, unit), maxDecimals);
 }
 
+/** "62.5 kg" */
+export const withUnit = (kg: number, unit: Unit, maxDecimals = 2) => isolate(`${formatLoad(kg, unit, maxDecimals)} ${unit}`);
+
 /** Short totals for tight spaces: "9.4 t" from 1,000 kg up, or "20.7K lb". */
 export function formatTotal(kg: number, unit: Unit) {
-  if (unit === 'kg') return kg >= 1000 ? `${formatNumber(kg / 1000, 1)} t` : `${formatNumber(kg, 0)} kg`;
-  return `${fromKg(kg, unit).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })} lb`;
+  if (unit === 'kg') return isolate(kg >= 1000 ? `${formatNumber(kg / 1000, 1)} t` : `${formatNumber(kg, 0)} kg`);
+  return isolate(`${fromKg(kg, unit).toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 })} lb`);
 }
 
 /** Text for an input field: no thousands separators. */
@@ -25,16 +29,20 @@ export function loadInputText(kg: number | null, unit: Unit) {
   return kg === null ? '' : String(Math.round(fromKg(kg, unit) * 100) / 100);
 }
 
+/** Arabic keyboards can type ٦٢٫٥ for 62.5. */
+export const latinDigits = (text: string) =>
+  text.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace('٫', '.');
+
 /** Accepts "62.5" and "62,5". Returns null for anything that is not a plain positive number or zero. */
 export function parseDecimal(text: string): number | null {
-  const clean = text.trim().replace(',', '.');
+  const clean = latinDigits(text).trim().replace(',', '.');
   if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
   const value = Number(clean);
   return Number.isFinite(value) && value <= 5000 ? value : null;
 }
 
 export function parseReps(text: string): number | null {
-  const clean = text.trim();
+  const clean = latinDigits(text).trim();
   if (!/^\d{1,4}$/.test(clean)) return null;
   const value = Number(clean);
   return value >= 1 ? value : null;

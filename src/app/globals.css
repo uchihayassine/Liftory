@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist/wght.css';
 
+/* Arabic letters only, for Tunisian. Numbers and Latin letters stay in Geist. */
+@font-face {
+  font-family: 'Readex Arabic';
+  font-weight: 160 700;
+  font-display: swap;
+  src: url('@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2') format('woff2');
+  unicode-range: U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671;
+}
+
 :root {
   color-scheme: light;
   --bg: #eff2f4;
@@ -50,7 +59,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --font-sans: 'Geist Variable', 'Readex Arabic', system-ui, sans-serif;
   --color-brand: #c8ff00;
   --color-ink: #06090d;
   --color-primary: var(--primary);
@@ -86,6 +95,8 @@
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.12;
+  /* Arabic letters join up, so they cannot be pulled together, and they need more height. */
+  &:where([dir='rtl'] *) { letter-spacing: 0; line-height: 1.3; }
 }
 
 /* A see-through card. What is behind it is already soft, so it needs no costly blur. */

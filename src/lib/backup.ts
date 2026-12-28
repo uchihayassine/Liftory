@@ -1,5 +1,6 @@
 import type { Table } from 'dexie';
 import { z } from 'zod';
+import { t } from '@/i18n';
 import { db, getSettings, saveSettings } from './db';
 import { EQUIPMENT, KINDS, MUSCLES, SET_TYPES } from './types';
 import type { Photo } from './types';
@@ -71,7 +72,7 @@ async function blobToDataUrl(blob: Blob) {
 function dataUrlToBlob(url: string) {
   const [head = '', body = ''] = url.split(',');
   const type = /^data:(image\/[\w.+-]+);base64$/.exec(head)?.[1];
-  if (!type) throw new BackupError('One of the photos in this file is damaged.');
+  if (!type) throw new BackupError(t('One of the photos in this file is damaged.'));
   return new Blob([Uint8Array.from(atob(body), (c) => c.charCodeAt(0))], { type });
 }
 
@@ -103,15 +104,15 @@ export function parseBackup(json: string): Backup {
   try {
     raw = JSON.parse(json);
   } catch {
-    throw new BackupError('This file is not a Liftory backup.');
+    throw new BackupError(t('This file is not a Liftory backup.'));
   }
   const result = backup.safeParse(raw);
   if (result.success) return result.data;
   const isOurs = typeof raw === 'object' && raw !== null && 'app' in raw && raw.app === 'liftory';
   throw new BackupError(
     isOurs
-      ? 'This Liftory backup is damaged or comes from a newer version. Nothing was changed.'
-      : 'This file is not a Liftory backup.',
+      ? t('This Liftory backup is damaged or comes from a newer version. Nothing was changed.')
+      : t('This file is not a Liftory backup.'),
   );
 }
 

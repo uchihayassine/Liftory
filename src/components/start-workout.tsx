@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, use, useCallback, useState, type ReactNode } from 'react';
+import { t } from '@/i18n';
 import { discardActive, startSession } from '@/lib/db';
 import { save } from '@/lib/notify';
 import type { Session } from '@/lib/types';
@@ -27,10 +28,10 @@ export function StartWorkoutProvider({ children }: { children: ReactNode }) {
   return (
     <StartContext value={start}>
       {children}
-      <Sheet open={!!blocked} onClose={() => setBlocked(null)} title="A workout is in progress">
-        <p className="mb-5 text-muted">Finish it first, or discard it. Discarding deletes the sets logged in it.</p>
+      <Sheet open={!!blocked} onClose={() => setBlocked(null)} title={t('A workout is in progress')}>
+        <p className="mb-5 text-muted">{t('Finish it first, or discard it. Discarding deletes the sets logged in it.')}</p>
         <div className="grid gap-2">
-          <Button look="primary" onClick={() => { setBlocked(null); router.push('/workout'); }}>Resume current workout</Button>
+          <Button look="primary" onClick={() => { setBlocked(null); router.push('/workout'); }}>{t('Resume current workout')}</Button>
           <Button
             look="danger"
             onClick={async () => {
@@ -40,7 +41,7 @@ export function StartWorkoutProvider({ children }: { children: ReactNode }) {
               await start(next);
             }}
           >
-            Discard it and start new
+            {t('Discard it and start new')}
           </Button>
         </div>
       </Sheet>

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { t } from '@/i18n';
 import { DEFAULT_SETTINGS } from './types';
 import type {
   BodyWeight, Exercise, Photo, Routine, RoutineExercise, Session, SessionExercise, Settings, WorkoutSet,
@@ -95,7 +96,7 @@ export const sessionFromRepeat = (old: Session): Session => ({
     })),
 });
 
-export const sessionEmpty = () => emptySession('Workout');
+export const sessionEmpty = () => emptySession(t('Workout'));
 
 // ---- Active workout ----
 
@@ -191,7 +192,7 @@ export const editRoutine = (id: string) => (change: (routine: Routine) => void) 
 export async function duplicateRoutine(routine: Routine) {
   const now = Date.now();
   const copy: Routine = {
-    ...structuredClone(routine), id: newId(), name: `${routine.name} (copy)`, days: [], createdAt: now, updatedAt: now,
+    ...structuredClone(routine), id: newId(), name: `${routine.name} (${t('copy')})`, days: [], createdAt: now, updatedAt: now,
   };
   await db.routines.add(copy);
 }

@@ -2,6 +2,7 @@
 
 import { Pause, Play, X } from 'lucide-react';
 import { useEffect } from 'react';
+import { t } from '@/i18n';
 import { restOverAlert } from '@/lib/alerts';
 import { restLeftMs } from '@/lib/calc';
 import { formatClock } from '@/lib/dates';
@@ -41,22 +42,22 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
   });
 
   return (
-    <div role="group" aria-label="Rest timer" className="glass-bar pointer-events-auto flex items-center gap-0.5 rounded-[34px] py-2.5 pr-2 pl-3.5 text-text shadow-xl">
-      <svg viewBox="0 0 40 40" className="mr-2.5 size-11 shrink-0 -rotate-90 max-[23rem]:hidden" fill="none" strokeWidth="5" aria-hidden>
+    <div role="group" aria-label={t('Rest timer')} className="glass-bar pointer-events-auto flex items-center gap-0.5 rounded-[34px] py-2.5 pe-2 ps-3.5 text-text shadow-xl">
+      <svg viewBox="0 0 40 40" className="me-2.5 size-11 shrink-0 -rotate-90 max-[23rem]:hidden" fill="none" strokeWidth="5" aria-hidden>
         <circle cx="20" cy="20" r="17" className="stroke-raised" />
         <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${share} 100`} className="stroke-rest" />
       </svg>
       <span className="flex-1" role="timer">
-        <span className="block text-xs text-muted">{paused ? 'Paused' : 'Rest'}</span>
+        <span className="block text-xs text-muted">{paused ? t('Paused') : t('Rest')}</span>
         <span className={cx('headline block text-rest tabular-nums', over ? 'text-xl' : 'text-4xl leading-none')} data-testid="rest-left">
-          {over ? 'Rest over' : formatClock(Math.ceil(left / 1000) * 1000)}
+          {over ? t('Rest over') : formatClock(Math.ceil(left / 1000) * 1000)}
         </span>
       </span>
-      <TimerButton label="Take 15 seconds off" onClick={() => adjust(-15)} disabled={over}>−15</TimerButton>
-      <TimerButton label="Add 15 seconds" onClick={() => adjust(15)}>+15</TimerButton>
+      <TimerButton label={t('Take 15 seconds off')} onClick={() => adjust(-15)} disabled={over}><bdi dir="ltr">−15</bdi></TimerButton>
+      <TimerButton label={t('Add 15 seconds')} onClick={() => adjust(15)}><bdi dir="ltr">+15</bdi></TimerButton>
       {!over && (
         <IconButton
-          label={paused ? 'Resume rest' : 'Pause rest'}
+          label={paused ? t('Resume rest') : t('Pause rest')}
           className="hover:bg-raised"
           onClick={() => change((r) => r.pausedLeftMs === null
             ? { ...r, pausedLeftMs: restLeftMs(r, Date.now()) }
@@ -65,7 +66,7 @@ export function RestTimer({ rest, settings }: { rest: Rest; settings: Settings }
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
         </IconButton>
       )}
-      <IconButton label={over ? 'Close timer' : 'Skip rest'} className="hover:bg-raised" onClick={() => change(() => null)}><X aria-hidden /></IconButton>
+      <IconButton label={over ? t('Close timer') : t('Skip rest')} className="hover:bg-raised" onClick={() => change(() => null)}><X aria-hidden /></IconButton>
     </div>
   );
 }

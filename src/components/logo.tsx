@@ -6,7 +6,7 @@ export const LogoMark = ({ className }: { className?: string }) => (
 );
 
 export const Wordmark = ({ className }: { className?: string }) => (
-  <span className={`headline inline-flex items-center gap-2 ${className ?? ''}`}>
+  <span dir="ltr" className={`headline inline-flex items-center gap-2 ${className ?? ''}`}>
     <LogoMark className="h-[1.1em]" />
     liftory.
   </span>
